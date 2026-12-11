@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+*.egg-info/
+*.work/
+.pytest_cache/
+.pi-loop.json.lock
+
+/experiments/*/calibration/*.tsv
+/experiments/*/prompts/
+/experiments/*/*.tsv
+/experiments/**/*.jsonl
