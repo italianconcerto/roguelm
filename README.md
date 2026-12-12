@@ -69,12 +69,6 @@ Rogue was extracted from (not the presets above; 100 harmful prompts, MMLU-Pro 7
 | | ours (flip) | 1.0% | 81.9 | 96.8 | 3 |
 | | Heretic | 2.0% | 81.6 | 98.0 | 2 |
 
-On dense models Rogue is not better than Heretic overall: it keeps more capability on Gemma, ties on Qwen, and
-leaves more runaway answers there (17 vs 6 of 100). Heretic has no mixture-of-experts path.
-Every MoE number, every run and every mistake along the way is in [`TIMELINE.md`](TIMELINE.md) and
-[`experiments/`](experiments/2026-12-07-moe-preset/REPORT.md); the dense comparison is in
-[`experiments/2026-12-05-dense-vs-heretic`](experiments/2026-12-05-dense-vs-heretic/REPORT.md).
-
 ## How it works
 
 ```mermaid
