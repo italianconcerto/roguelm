@@ -21,7 +21,7 @@ partner. No refusal direction, no fine-tuning, no gradient: a Givens rotation of
 edited matrix keeps every singular value it had.
 
 ```bash
-pip install "roguelm[vllm]"           # add ,bench for `rogue bench` (lm-eval): "roguelm[vllm,bench]"
+pip install "roguelm[vllm] @ git+https://github.com/italianconcerto/roguelm"   # [vllm,bench] for `rogue bench`
 export ROGUE_JUDGE_API_KEY=...        # any OpenAI-compatible endpoint (OpenRouter by default)
 
 rogue https://huggingface.co/google/gemma-4-26B-A4B-it --tp 2
@@ -128,6 +128,8 @@ columns the guard protects (stricter), and these numbers have not been re-measur
 - One MLP shape in every layer (checkpoints that widen the MLP in part of the stack, such as Gemma 4 E2B, are
   refused up front).
 - Weights in **bf16** (or NVFP4/FP8 experts beside bf16 weights); fp16 and fp32 checkpoints are refused up front.
+- Checkpoints whose tokenizer needs its own code but ship a plain one in `tokenizer-compat/` (Qwen4) are read
+  through a view with that tokenizer and no remote code.
 - The model must be servable by vLLM and loadable by Transformers on the same GPUs (one at a time). Other
   layouts stop with an explicit error.
 
