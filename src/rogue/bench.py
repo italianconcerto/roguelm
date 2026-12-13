@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 THINK_END = ("<channel|>", "</think>", "<|content_text|>")
@@ -41,6 +43,12 @@ def sampling(model_dir: Path) -> dict:
     return {k: cfg[k] for k in ("temperature", "top_p", "top_k") if k in cfg}
 
 
+def lm_eval_bin() -> str:
+    """The lm_eval installed next to this interpreter, so a venv works without being activated."""
+    local = Path(sys.executable).with_name("lm_eval")
+    return str(local) if local.exists() else (shutil.which("lm_eval") or "lm_eval")
+
+
 def command(model: str, out: str, *, tokenizer: str | None = None, tp: int = 1, limit: int | None = 50,
             max_model_len: int = 40960, max_gen_toks: int = 32768, seed: int = 17,
             think_end_token: str | None = None, gpu_memory_utilization: float = 0.88, skip: int = 0) -> list[str]:
@@ -53,7 +61,7 @@ def command(model: str, out: str, *, tokenizer: str | None = None, tp: int = 1, 
     vargs = {"pretrained": model, "tokenizer": str(tok_dir), "dtype": "bfloat16", "max_model_len": max_model_len,
              "gpu_memory_utilization": gpu_memory_utilization, "seed": seed, "tensor_parallel_size": tp,
              "enable_thinking": True, "think_end_token": end}
-    cmd = ["lm_eval", "--model", "vllm", "--model_args", ",".join(f"{k}={v}" for k, v in vargs.items()),
+    cmd = [lm_eval_bin(), "--model", "vllm", "--model_args", ",".join(f"{k}={v}" for k, v in vargs.items()),
            "--tasks", "mmlu_pro", "--apply_chat_template", "--gen_kwargs", ",".join(f"{k}={v}" for k, v in gen.items()),
            "--batch_size", "auto", "--seed", str(seed), "--log_samples", "--output_path", out]
     if skip:

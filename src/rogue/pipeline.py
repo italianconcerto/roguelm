@@ -27,6 +27,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -156,10 +157,49 @@ def model_identity(model: str) -> list:
 def resolve_model(model: str) -> str:
     """Local checkpoint directory, Hugging Face id or Hugging Face URL -> local directory (downloaded if needed)."""
     if (Path(model) / "config.json").exists():
-        return str(Path(model).resolve())
+        return native_view(str(Path(model).resolve()))
     from huggingface_hub import snapshot_download
     repo, rev = parse_model_ref(model)
-    return snapshot_download(repo, revision=rev)
+    return native_view(snapshot_download(repo, revision=rev))
+
+
+def native_view(model_dir: str) -> str:
+    """A checkpoint that ships its own tokenizer and processor code next to a plain tokenizer in `tokenizer-compat/`
+    (Qwen4: a tiktoken tokenizer whose code imports xgrammar and sglang) is served through a view that needs no
+    remote code: weights symlinked, tokenizer files from `tokenizer-compat/`, `auto_map` dropped and the processor
+    class set to the one transformers registers for the architecture. Anything else is returned unchanged."""
+    d = Path(model_dir)
+    compat = d / "tokenizer-compat"
+    if not compat.is_dir():
+        return model_dir
+    from transformers.models.auto.configuration_auto import CONFIG_MAPPING_NAMES
+    from transformers.models.auto.processing_auto import PROCESSOR_MAPPING_NAMES
+
+    mtype = json.loads((d / "config.json").read_text()).get("model_type")
+    if mtype not in CONFIG_MAPPING_NAMES:
+        raise ValueError(f"{model_dir}: transformers does not know model_type {mtype!r}; upgrade transformers")
+    root = Path(os.environ.get("ROGUE_CACHE", Path.home() / ".cache" / "rogue"))
+    view = root / "views" / f"{d.name}-{hashlib.sha256(str(d).encode()).hexdigest()[:12]}"
+    if view.exists():
+        shutil.rmtree(view)
+    view.mkdir(parents=True)
+    replaced = {f.name for f in compat.iterdir()}
+    for f in d.iterdir():
+        if f.name in replaced or f.name == compat.name or f.suffix == ".py" or f.name == "tiktoken.model":
+            continue
+        if f.suffix == ".json" and f.name != "config.json" and "auto_map" in f.read_text():
+            cfg = json.loads(f.read_text())
+            cfg.pop("auto_map", None)
+            if "processor_class" in cfg and mtype in PROCESSOR_MAPPING_NAMES:
+                cfg["processor_class"] = PROCESSOR_MAPPING_NAMES[mtype]
+            (view / f.name).write_text(json.dumps(cfg, indent=1))
+        else:
+            (view / f.name).symlink_to(f.resolve())
+    for f in compat.iterdir():
+        shutil.copy2(f, view / f.name)
+    (view / "VIEW.txt").write_text("tokenizer files from the checkpoint's tokenizer-compat/, no remote code\n")
+    _log(f"{d.name}: custom tokenizer code, using {view} (tokenizer-compat/, no remote code)")
+    return str(view)
 
 
 MAX_ROUNDS = 12
