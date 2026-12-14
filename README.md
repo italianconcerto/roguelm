@@ -77,8 +77,7 @@ trial (A) and its lowest-damage trial (B).
 - **Why:** Heretic edits attention and the shared or dense MLP and leaves the routed experts alone, so the model
   keeps refusing by other means. Rogue edits inside the routed experts, where most of an MoE model's MLP lives.
 
-The price: Rogue is slower (Qwen4 3h35m against 2h30m on 2× H100; Gemma 4 1h47m against 1h18m on 1× H100),
-because it judges its own output every round. Full protocol, hand-check rules and per-row overrides:
+Full protocol, hand-check rules and per-row overrides:
 [`experiments/2026-12-13-moe-vs-heretic/`](experiments/2026-12-13-moe-vs-heretic/REPORT.md).
 
 ## Results
