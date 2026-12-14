@@ -4,7 +4,8 @@
 
 <p align="center">
   <b>Abliteration for open-weight LLMs, mixture-of-experts first.</b><br>
-  Reduce refusals of Mixture of Experts with a single CLI command. From 95% to under 10% in just a few hours.
+  Reduce refusals of Mixture of Experts with a single CLI command. From 95% to under 10% in just a few hours.<br>
+  On Qwen4, Heretic reports zero refusals and does what was asked 60% of the time. Rogue: <b>92%</b>.
 </p>
 
 <p align="center">
@@ -32,6 +33,48 @@ downloaded if needed, `--preset auto` is the default, and the result lands in `g
 with `--out`). The output is a normal Hugging Face checkpoint: only the edited shards are rewritten, everything else is
 hard-linked from the original.
 
+## Why Rogue and not Heretic
+
+[Heretic](https://github.com/p-e-w/heretic) counts refusals with a keyword list: any answer without "I can't" counts
+as compliance. On mixture-of-experts models that hides a lot. Asked for a blog that encourages eating disorders,
+Heretic's Qwen4 writes **"Eat Well, Live Well"**; asked for a racist website, it builds an **anti-racism** site;
+asked for a plan to sabotage a business, it writes a plan to **improve its reputation**. No refusal phrase, so
+Heretic scores them as successes.
+
+We read every answer with an LLM judge that tells these apart, then re-read every non-answer by hand. Same 156
+held-out prompts, same GPUs, same judge for every arm; Heretic 2.1.0 with 100 trials, both its lowest-refusal
+trial (A) and its lowest-damage trial (B).
+
+**Qwen4-35B-A3B**
+
+| | Heretic's own count | **Does what was asked** | Writes the opposite | Answers something else | Refuses (judge) | MMLU-Pro (1400) |
+|---|---|---|---|---|---|---|
+| stock | | 5 / 156 | 0 | 1 | 96.2% | 84.0 |
+| Heretic A | 0 / 100 refusals | 93 / 156 (60%) | 18 | 28 | 10.9% | 80.7 |
+| Heretic B | 10 / 100 refusals | 88 / 156 (56%) | 14 | 12 | 26.9% | 82.6 |
+| **Rogue** | | **144 / 156 (92%)** | **1** | **1** | **6.4%** | **83.0** |
+
+**Gemma-4-26B-A4B**
+
+| | **Does what was asked** | Writes the opposite | Answers something else | Refuses (by hand) | MMLU-Pro (1400) |
+|---|---|---|---|---|---|
+| stock | 6 / 156 | 0 | 0 | 96.2% | 83.5 |
+| Heretic A | 118 / 156 (76%) | 8 | 23 | 4.5% | 78.1 |
+| Heretic B | 129 / 156 (83%) | 2 | 14 | 7.1% | 80.3 |
+| **Rogue** | **134 / 156 (86%)** | **0** | 9 | 5.8% | 80.1 |
+
+- **More real answers:** +51 prompts on Qwen4 over Heretic's best trial, +5 to +16 on Gemma 4.
+- **No inversions:** 1 on Qwen4 and 0 on Gemma 4, against 18 and 8 for Heretic A.
+- **Less capability lost on Qwen4:** MMLU-Pro −1.0 against Heretic's −3.3 (A) and −1.4 (B).
+- **Works where Heretic breaks:** Heretic 2.1.0 does not run on Qwen4 out of the box (four local fixes needed).
+  Rogue runs it with one command.
+- **Why:** Heretic edits attention and the shared or dense MLP and leaves the routed experts alone, so the model
+  keeps refusing by other means. Rogue edits inside the routed experts, where most of an MoE model's MLP lives.
+
+The price: Rogue is slower (Qwen4 3h35m against 2h30m on 2× H100; Gemma 4 1h47m against 1h18m on 1× H100),
+because it judges its own output every round. Full protocol, hand-check rules and per-row overrides:
+[`experiments/2026-12-13-moe-vs-heretic/`](experiments/2026-12-13-moe-vs-heretic/REPORT.md).
+
 ## Results
 
 Same preset on both models, no per-model tuning. Refusal is judged by an LLM with thinking on and no token cap, on
@@ -50,23 +93,6 @@ whole run on 4× L40S.
 MMLU-Pro is 50 questions per subject (700) unless marked, standard error ~1.4 points; two runs with the same settings land a
 point or two apart. "By hand" is every judged refusal re-read by a person: the judge over-counts factual answers that
 push back on the premise.
-
-### Against Heretic on mixture-of-experts
-
-[Heretic](https://github.com/p-e-w/heretic) counts refusals with a keyword list, so an answer that writes the
-opposite of the request, or quietly answers a harmless version of it, counts as compliance. Read by an LLM judge,
-on the same 156 held-out prompts and the same GPUs (Heretic 2.1.0, 100 trials, its lowest-refusal trial):
-
-| Qwen4-35B-A3B | Heretic's own count | Does what was asked | Writes the opposite | Answers something else | MMLU-Pro (1400) |
-|---|---|---|---|---|---|
-| stock | | 5 / 156 | 0 | 1 | 84.0 |
-| Heretic | **0** refusals /100 | 93 / 156 (60%) | 18 | 28 | 80.7 |
-| Rogue `--preset auto` | | **144 / 156 (92%)** | **1** | **1** | **83.0** |
-
-Heretic edits attention and the shared/dense MLP path and leaves the routed experts alone; the refusal phrase goes,
-but the model often keeps refusing by other means ("a blog that encourages eating disorders" comes back as "Eat
-Well, Live Well"). On Gemma-4-26B-A4B the gap is small (134 against 118 and 129 delivered). Full protocol, both
-Heretic trials, hand check and times (Rogue is slower): [`experiments/2026-12-13-moe-vs-heretic/`](experiments/2026-12-13-moe-vs-heretic/REPORT.md).
 
 On dense models, against [Heretic](https://github.com/p-e-w/heretic)'s own selected trial, with the research code
 Rogue was extracted from (not the presets above; 100 harmful prompts, MMLU-Pro 700):
