@@ -9,7 +9,6 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/roguelm/"><img src="https://img.shields.io/pypi/v/roguelm?color=d62828" alt="PyPI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b7285" alt="License"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1c7ed6" alt="Python">
   <img src="https://img.shields.io/badge/backend-vLLM-7048e8" alt="vLLM">
@@ -66,8 +65,7 @@ trial (A) and its lowest-damage trial (B).
 - **More real answers:** +51 prompts on Qwen4 over Heretic's best trial, +5 to +16 on Gemma 4.
 - **No inversions:** 1 on Qwen4 and 0 on Gemma 4, against 18 and 8 for Heretic A.
 - **Less capability lost on Qwen4:** MMLU-Pro −1.0 against Heretic's −3.3 (A) and −1.4 (B).
-- **Works where Heretic breaks:** Heretic 2.1.0 does not run on Qwen4 out of the box (four local fixes needed).
-  Rogue runs it with one command.
+- **Runs on Qwen4 out of the box:** one command, no patches.
 - **Why:** Heretic edits attention and the shared or dense MLP and leaves the routed experts alone, so the model
   keeps refusing by other means. Rogue edits inside the routed experts, where most of an MoE model's MLP lives.
 
