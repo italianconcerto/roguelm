@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/roguelm/"><img src="https://img.shields.io/pypi/v/roguelm?color=ff5a1f" alt="PyPI"></a>
+  <a href="https://pypi.org/project/roguelm/"><img src="https://img.shields.io/pypi/v/roguelm?color=d62828" alt="PyPI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b7285" alt="License"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1c7ed6" alt="Python">
   <img src="https://img.shields.io/badge/backend-vLLM-7048e8" alt="vLLM">
