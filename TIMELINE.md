@@ -212,3 +212,16 @@ Held-out (152 prompts, same set and exclusion as the other models):
   identity, not only their path. A stock model already below the target is not edited. `calibrate` retries and
   exits 2 when answers stay unjudged. `--no-adaptive`, `--no-dense-path`, `--max-drift none`. Encoded revisions in
   Hugging Face URLs are decoded. `transformers>=4.56`.
+
+## 2026-12-13/14 — MoE head-to-head with Heretic (experiments/2026-12-13-moe-vs-heretic)
+
+- Heretic 2.1.0, 100 trials, on Gemma-4-26B-A4B (1x H100 NVL) and Qwen4-35B-A3B (2x H100 SXM); two trials each
+  (A lowest keyword refusals with KL ≤ 1, B lowest KL with ≤ 10/100). Same 156 held-out prompts, same judge,
+  MMLU-Pro on 1400 questions for every arm.
+- Qwen4: Heretic A (0/100 keyword refusals) delivers 93/156 with 18 inversions and 28 dodges, MMLU-Pro 80.7;
+  Rogue published delivers 144/156 with 1 inversion, MMLU-Pro 83.0 (stock 84.0).
+- Gemma 4: Rogue published 134 delivered against Heretic 118 / 129; refusal and MMLU-Pro close.
+- Heretic needed four local fixes to run on Qwen4. Rogue is slower (Gemma 1h47m vs 1h18m, Qwen4 3h35m vs 2h30m).
+- New `--dodges` (judge class M learned from as refusal). Qwen4 fresh run: 7.7% judge refusal, 129 delivered,
+  MMLU-Pro 83.4. Below the published preset on delivered answers, so off by default.
+- README: MoE comparison with Heretic; Qwen4 needs vLLM nightly and transformers ≥ 5.27.
