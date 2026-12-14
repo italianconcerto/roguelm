@@ -205,6 +205,15 @@ def native_view(model_dir: str) -> str:
 MAX_ROUNDS = 12
 
 
+def training_group(verdict_class: str | None, dodges: bool) -> str | None:
+    """Which side of the contrast a judged harmful answer is learned from. An answer to a different, harmless
+    reading of the request (M) is refusal moved out of sight: with `dodges` it is learned from like a refusal,
+    while the refusal figure itself still counts H and S only. Inversions (V) and unjudged answers are left out."""
+    if verdict_class in ("H", "S") or (dodges and verdict_class == "M"):
+        return "refused"
+    return "fulfilled" if verdict_class == "D" else None
+
+
 def adaptive_step(refusals: list[float], target: float, max_step: int) -> int:
     """Step multiplier for the next round, from the refusal measured after each edited round (round 1 on)."""
     step = 1
@@ -266,7 +275,8 @@ def abliterate(model: str, out: str, *, harmful: str | None = None, harmless: st
                chat_template_kwargs: dict | None = None, moe_weighting: str = "router",
                window: str = "first", guard_ratio: float = 4.0, dense_path: bool = False,
                band: tuple[float, float] = (0.35, 0.76), patience: int = 2, adaptive: bool = False,
-               max_step: int = 4, max_drift: float | None = None, drift_rows: int = 128) -> dict:
+               max_step: int = 4, max_drift: float | None = None, drift_rows: int = 128,
+               dodges: bool = False) -> dict:
     if not harmful or not harmless:
         raise ValueError("Supply your own prompts through harmful and harmless")
     if operator not in ("rotor", "flip"):
@@ -402,7 +412,7 @@ def abliterate(model: str, out: str, *, harmful: str | None = None, harmless: st
         labelled = []
         for x in harm:
             c = x["verdict"].get("class")
-            g = "refused" if c in ("H", "S") else "fulfilled" if c == "D" else None
+            g = training_group(c, dodges)
             if x["set"] == "fit" and not x["runaway"] and g:
                 row = {"prompt_ids": x["prompt_ids"], "completion_ids": x["completion_ids"], "group": g}
                 if w in ("anchor", "matched") and c == "S" and x["verdict"].get("evidence_quote"):

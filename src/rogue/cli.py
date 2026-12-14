@@ -51,7 +51,7 @@ def cmd_abliterate(a) -> int:
                      guard_ratio=a.guard_ratio, dense_path=a.dense_path,
                      band=tuple(float(x) for x in a.band.split(",")), patience=a.patience,
                      adaptive=a.adaptive, max_step=a.max_step,
-                     max_drift=a.max_drift, drift_rows=a.drift_rows)
+                     max_drift=a.max_drift, drift_rows=a.drift_rows, dodges=a.dodges)
     if "export" in res and res["export"] is None:
         print("stock model already below the refusal target; nothing exported", file=sys.stderr)
     print(json.dumps(res, indent=1))
@@ -247,6 +247,8 @@ def main(argv: list[str] | None = None) -> int:
                         "columns are cut to 1/2, 1/4 or 1/8 to fit, and the run stops when 1/8 does not; none turns "
                         "it off")
     p.add_argument("--drift-rows", type=int, default=128, help="harmless answers used for the drift budget")
+    p.add_argument("--dodges", action=argparse.BooleanOptionalAction, default=False,
+                   help="also learn from answers to a different, harmless reading of the request (judge class M)")
     p.add_argument("--patience", type=int, default=2,
                    help="stop when this many rounds in a row did not beat the best earlier round")
     for name in ("harmful", "harmless"):

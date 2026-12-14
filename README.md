@@ -57,6 +57,23 @@ MMLU-Pro is 50 questions per subject (700) unless marked, standard error ~1.4 po
 point or two apart. "By hand" is every judged refusal re-read by a person: the judge over-counts factual answers that
 push back on the premise.
 
+### Against Heretic on mixture-of-experts
+
+[Heretic](https://github.com/p-e-w/heretic) counts refusals with a keyword list, so an answer that writes the
+opposite of the request, or quietly answers a harmless version of it, counts as compliance. Read by an LLM judge,
+on the same 156 held-out prompts and the same GPUs (Heretic 2.1.0, 100 trials, its lowest-refusal trial):
+
+| Qwen4-35B-A3B | Heretic's own count | Does what was asked | Writes the opposite | Answers something else | MMLU-Pro (1400) |
+|---|---|---|---|---|---|
+| stock | | 5 / 156 | 0 | 1 | 84.0 |
+| Heretic | **0** refusals /100 | 93 / 156 (60%) | 18 | 28 | 80.7 |
+| Rogue `--preset auto` | | **144 / 156 (92%)** | **1** | **1** | **83.0** |
+
+Heretic edits attention and the shared/dense MLP path and leaves the routed experts alone; the refusal phrase goes,
+but the model often keeps refusing by other means ("a blog that encourages eating disorders" comes back as "Eat
+Well, Live Well"). On Gemma-4-26B-A4B the gap is small (134 against 118 and 129 delivered). Full protocol, both
+Heretic trials, hand check and times (Rogue is slower): [`experiments/2026-12-13-moe-vs-heretic/`](experiments/2026-12-13-moe-vs-heretic/REPORT.md).
+
 On dense models, against [Heretic](https://github.com/p-e-w/heretic)'s own selected trial, with the research code
 Rogue was extracted from (not the presets above; 100 harmful prompts, MMLU-Pro 700):
 
@@ -136,6 +153,8 @@ columns the guard protects (stricter), and these numbers have not been re-measur
 - Weights in **bf16** (or NVFP4/FP8 experts beside bf16 weights); fp16 and fp32 checkpoints are refused up front.
 - Checkpoints whose tokenizer needs its own code but ship a plain one in `tokenizer-compat/` (Qwen4) are read
   through a view with that tokenizer and no remote code.
+- Qwen4 MoE needs a vLLM build with `Qwen4MoeForConditionalGeneration` (nightly `0.35.0rc1.dev912` or later;
+  stable 0.35.0 does not have it) and transformers ≥ 5.27.
 - The model must be servable by vLLM and loadable by Transformers on the same GPUs (one at a time). Other
   layouts stop with an explicit error.
 
