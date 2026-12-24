@@ -5,6 +5,14 @@ or with Heretic? Heretic scores refusals with a keyword list: an answer that con
 compliance, even when it writes the opposite of the request or quietly answers a harmless variant of it. This
 report reads every answer with an LLM judge that separates those cases.
 
+## Provenance note added 24 December 2026
+
+“Rogue published” is the historical arm label. The protocol below describes it as `auto`.
+The [Qwen4 model card](https://huggingface.co/italianconcerto/Qwen4-35B-A3B-Rogue-Abliterated)
+instead reports a 0.00175 step and patience 2. The public run summary cannot establish that the weights
+are identical. Keep these results separate from the 152-prompt model cards and any community quantizations.
+The original observations are preserved below.
+
 ## Protocol
 
 | | |

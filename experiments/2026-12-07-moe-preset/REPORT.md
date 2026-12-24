@@ -83,4 +83,4 @@ trades against refusal; the preset stops on the best refusal, not on misreads.
 
 Supply your own prompt sources and keep the held-out set disjoint. The historical inputs and row labels
 are omitted. For a new run, calibrate the judge on your own blind labels before scoring. See the
-[evaluation checks](../../README.md#good-practice).
+[evaluation checks](../../README.md#evaluation-checks).

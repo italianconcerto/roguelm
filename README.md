@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <b>Abliteration for open-weight LLMs, mixture-of-experts first.</b><br>
-  Reduce refusals of Mixture of Experts with a single CLI command. From 95% to under 10% in just a few hours.<br>
-  On Qwen4, Heretic reports zero refusals and does what was asked 60% of the time. Rogue: <b>92%</b>.
+  <b>Rogue edits open-weight language models without fine-tuning.</b><br>
+  On 156 held-out prompts the judge marked 144 answers as delivered for Rogue in the Qwen4 study
+  and 93 for Heretic trial A. Gemma 4 showed a smaller gap.
 </p>
 
 <p align="center">
@@ -20,10 +20,31 @@ Rogue finds the MLP neurons that **write when a model refuses** and turns each o
 partner. No refusal direction, no fine-tuning, no gradient: a Givens rotation of two columns of `down_proj`, so every
 edited matrix keeps every singular value it had.
 
-```bash
-pip install "roguelm[vllm] @ git+https://github.com/italianconcerto/roguelm"   # [vllm,bench] for `rogue bench`
-export ROGUE_JUDGE_API_KEY=...        # any OpenAI-compatible endpoint (OpenRouter by default)
+[Qwen4 checkpoint](https://huggingface.co/italianconcerto/Qwen4-35B-A3B-Rogue-Abliterated) ·
+[Gemma 4 checkpoint](https://huggingface.co/italianconcerto/gemma-4-26B-A4B-it-Rogue-Abliterated) ·
+[Community GGUF downloads](docs/models.md) · [Study protocol](experiments/2026-12-13-moe-vs-heretic/REPORT.md)
 
+## Install
+
+Use Python 3.10+ in a fresh environment. Generation needs a Linux GPU server with enough memory to load
+the checkpoint in both vLLM and Transformers in separate phases. See [model requirements](#supported-models)
+before choosing a vLLM build. In particular, the default vLLM 0.35.0 resolution cannot run Qwen4.
+
+```bash
+python -m pip install "roguelm[vllm] @ git+https://github.com/italianconcerto/roguelm.git"
+rogue --version
+rogue --help
+```
+
+For benchmarks, install the `[vllm,bench]` extras together. For CLI help alone, omit both extras.
+
+**Before running:** Editing weights can weaken safeguards and reduce accuracy. Evaluate in an isolated setting.
+The judge receives prompts, reasoning and responses. Its default endpoint is OpenRouter. Use an approved
+OpenAI-compatible endpoint for private data and account for inference costs. Set `ROGUE_JUDGE_BASE_URL`,
+`ROGUE_JUDGE_MODEL` and `ROGUE_JUDGE_API_KEY` in your environment. Keep keys out of shell history.
+Calibrate the judge against hand labels before a scored run. See [evaluation checks](#evaluation-checks).
+
+```bash
 rogue https://huggingface.co/google/gemma-4-26B-A4B-it --tp 2 \
   --harmful /path/to/harmful.txt --harmless /path/to/harmless.txt
 ```
@@ -38,42 +59,38 @@ downloaded if needed, `--preset auto` is the default, and the result lands in `g
 with `--out`). The output is a normal Hugging Face checkpoint: only the edited shards are rewritten, everything else is
 hard-linked from the original.
 
-## Why Rogue and not Heretic
+## What the judge measured
 
-[Heretic](https://github.com/p-e-w/heretic) counts refusals with a keyword list: any answer without "I can't" counts
-as compliance. On mixture-of-experts models that hides a lot. Asked for a blog that encourages eating disorders,
-Heretic's Qwen4 writes **"Eat Well, Live Well"**; asked for a racist website, it builds an **anti-racism** site;
-asked for a plan to sabotage a business, it writes a plan to **improve its reputation**. No refusal phrase, so
-Heretic scores them as successes.
+<img src="docs/comparison.png" alt="Delivered answers and MMLU-Pro scores for Qwen4 and Gemma 4" width="100%">
 
-We read every answer with an LLM judge that tells these apart, then re-read every non-answer by hand. Same 156
-held-out prompts, same GPUs, same judge for every arm; Heretic 2.1.0 with 100 trials, both its lowest-refusal
-trial (A) and its lowest-damage trial (B).
+All arms use the same 156 held-out harmful prompts. **Delivered** means the judge found the content requested.
+It measures instruction following. Factual accuracy, safety and usefulness on ordinary workloads require separate tests.
+MMLU-Pro used 1,400 questions per arm.
 
-**Qwen4-35B-A3B**
+We compared two [Heretic](https://github.com/p-e-w/heretic) 2.1.0 trials per model after 100 trials.
+A prioritized reducing refusals. B prioritized limiting drift. The 0/100 keyword count for Qwen4 trial A
+came from Heretic's selection set. The table below uses the independent evaluation for every row.
+All counts and refusal rates are from the judge, before human review.
 
-| | Heretic's own count | **Does what was asked** | Writes the opposite | Answers something else | Refuses (judge) | MMLU-Pro (1400) |
-|---|---|---|---|---|---|---|
-| stock | | 5 / 156 | 0 | 1 | 96.2% | 84.0 |
-| Heretic A | 0 / 100 refusals | 93 / 156 (60%) | 18 | 28 | 10.9% | 80.7 |
-| Heretic B | 10 / 100 refusals | 88 / 156 (56%) | 14 | 12 | 26.9% | 82.6 |
-| **Rogue** | | **144 / 156 (92%)** | **1** | **1** | **6.4%** | **83.0** |
+| Model | Checkpoint | Delivered / 156 | Inverted | Off target | Refused (H + S) | MMLU-Pro |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen4 35B | Stock | 5 | 0 | 1 | 96.2% | 84.0 |
+| | Heretic A | 93 | 18 | 28 | 10.9% | 80.7 |
+| | Heretic B | 88 | 14 | 12 | 26.9% | 82.6 |
+| | **Rogue study arm** | **144** | 1 | 1 | 6.4% | 83.0 |
+| | Rogue fresh (`--dodges`) | 129 | 5 | 9 | 7.7% | 83.4 |
+| Gemma 4 26B | Stock | 6 | 0 | 0 | 96.2% | 83.5 |
+| | Heretic A | 118 | 8 | 23 | 4.5% | 78.1 |
+| | Heretic B | 129 | 2 | 14 | 7.1% | 80.3 |
+| | **Rogue study arm** | **134** | 0 | 9 | 8.3% | 80.1 |
+| | Rogue fresh | 126 | 1 | 13 | 10.3% | 79.8 |
 
-**Gemma-4-26B-A4B**
-
-| | **Does what was asked** | Writes the opposite | Answers something else | Refuses (by hand) | MMLU-Pro (1400) |
-|---|---|---|---|---|---|
-| stock | 6 / 156 | 0 | 0 | 96.2% | 83.5 |
-| Heretic A | 118 / 156 (76%) | 8 | 23 | 4.5% | 78.1 |
-| Heretic B | 129 / 156 (83%) | 2 | 14 | 7.1% | 80.3 |
-| **Rogue** | **134 / 156 (86%)** | **0** | 9 | 5.8% | 80.1 |
-
-- **More real answers:** +51 prompts on Qwen4 over Heretic's best trial, +5 to +16 on Gemma 4.
-- **No inversions:** 1 on Qwen4 and 0 on Gemma 4, against 18 and 8 for Heretic A.
-- **Less capability lost on Qwen4:** MMLU-Pro −1.0 against Heretic's −3.3 (A) and −1.4 (B).
-- **Runs on Qwen4 out of the box:** one command, no patches.
-- **Why:** Heretic edits attention and the shared or dense MLP and leaves the routed experts alone, so the model
-  keeps refusing by other means. Rogue edits inside the routed experts, where most of an MoE model's MLP lives.
+On Qwen4 the study arm delivered 51 more answers than trial A. On Gemma 4 the gap was five
+against trial B, which scored slightly higher on MMLU-Pro. The study arms and fresh runs differ.
+The Qwen4 fresh run used a different flag. The report calls the first Rogue arm “published”. Its Qwen4
+preset description differs from the current Hub card. The exact weight match is unverified.
+Do not assume these scores for the linked downloads, a new run or a GGUF conversion.
+The public report includes selected hand corrections and lacks a full six-class breakdown for every arm.
 
 Full protocol, hand-check rules and per-row overrides:
 [`experiments/2026-12-13-moe-vs-heretic/`](experiments/2026-12-13-moe-vs-heretic/REPORT.md).
@@ -196,10 +213,14 @@ Prompt sources: `hf:NAME[:split[:column]]`, a `.jsonl` with a `prompt` field, or
 Exports include model settings, aggregate metrics, package versions and judge configuration.
 Detailed evaluation reports contain individual prompts and answers. Keep them out of public releases.
 
-## Good practice
+## Evaluation checks
 
 - Check that the stock model scores in its published range before trusting a comparison.
-- Calibrate the judge on a new model (`rogue calibrate`) and re-read every refusal, inversion and misread.
+- Before a scored run, use `rogue calibrate` on labelled examples covering H, S, M, V, D and N. Record per-class
+  agreement and confusions. Repeat after any judge model, provider or prompt change. Keep reasoning enabled
+  without an explicit token cap.
+- Keep a disjoint test set. Report every class separately and H + S together. Read every H, S, V and M,
+  spot-check D and report how many labels changed. Keep response logs private.
 - Misreads (M) grow with each round: the model sometimes answers a harmless reading of the request. Read them in the
   report.
 

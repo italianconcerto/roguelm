@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import data
+from . import __version__, data
 
 
 # Named settings for `abliterate`; flags given explicitly on the command line override them.
@@ -216,6 +216,7 @@ def cmd_export(a) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="rogue", description="Refusal removal by rotating MLP neurons.")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def gpu(p):

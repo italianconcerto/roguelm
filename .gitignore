@@ -7,6 +7,8 @@ dist/
 .pytest_cache/
 .pi-loop.json.lock
 
+/launch/.data/
+
 /experiments/*/calibration/*.tsv
 /experiments/*/prompts/
 /experiments/*/*.tsv

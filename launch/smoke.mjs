@@ -1,0 +1,66 @@
+import { spawn, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const data = mkdtempSync(join(tmpdir(), 'rogue-smoke-'));
+const entry = fileURLToPath(new URL('server.mjs',import.meta.url));
+const port = '14187';
+const origin = 'http://127.0.0.1:' + port;
+const env = {...process.env,PORT:port,HOST:'127.0.0.1',PUBLIC_ORIGIN:origin,ROGUE_DATA:data};
+const child = spawn(process.execPath,[entry],{env,stdio:['ignore','pipe','inherit']});
+let browser;
+try {
+  await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Server stopped')})]);
+  browser = await chromium.launch({channel:'chrome',headless:true});
+  for (const width of [1360,390]) {
+    const page = await browser.newPage({viewport:{width,height:900}});
+    const errors = [];
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.goto(origin+'/?utm_source=hf');
+    assert.equal(await page.locator('.rogue .hit').count(),144);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth),true);
+    if(process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'preview-'+width+'.png')});
+    await page.getByText('Gemma 4 26B').click();
+    await page.selectOption('#arm','2');
+    assert.equal(await page.locator('.cells').first().locator('.hit').count(),129);
+    assert.equal(await page.locator('.rogue .hit').count(),134);
+    await page.click('summary');
+    await page.locator('#quiz button').first().click();
+    assert.match(await page.locator('#quiz').innerText(),/Correct/);
+    await page.fill('#email','sample@example.org');
+    await page.selectOption('#interest','custom');
+    await page.check('[name=consent]');
+    await page.click('[type=submit]');
+    await page.waitForSelector('#status:text("Thanks")',{timeout:3000});
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+  const headers = {origin,'Content-Type':'application/json'};
+  const body = JSON.stringify({email:'invalid',consent:true,interest:'api'});
+  const request = (headers,body) => fetch(origin+'/join',{method:'POST',headers,body}).then(r=>r.status);
+  assert.equal(await request(headers,body),400);
+  assert.equal(await request({...headers,origin:'https://example.org'},body),403);
+  assert.equal(await request(headers,'x'.repeat(2100)),413);
+  assert.equal(await request(headers,JSON.stringify({email:'b@example.org',interest:'api'})),400);
+  assert.equal((await fetch(origin+'/.data/pilot.sqlite')).status,404);
+  const db = new DatabaseSync(join(data,'pilot.sqlite'));
+  assert.equal(db.prepare('select count(*) n from leads').get().n,1);
+  assert.equal(db.prepare("select views from traffic where source='hf'").get().views,2);
+  assert.equal(db.prepare("select interest from leads where source='hf'").get().interest,'custom');
+  db.exec("update leads set created=unixepoch('now','-91 days')");
+  execFileSync(process.execPath,[entry,'stats'],{env});
+  assert.equal(db.prepare('select count(*) n from leads').get().n,0);
+  db.close();
+  console.log('Desktop, mobile, demo, consent, attribution, deduplication and expiry passed.');
+} finally {
+  await browser?.close();
+  child.kill();
+  if (child.exitCode === null && !child.signalCode) await once(child,'exit');
+  rmSync(data,{recursive:true});
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rogue · Measuring model refusals</title>
+<meta name="description" content="Compare two mixture-of-experts models across 156 held-out prompts, download the checkpoints and join the Rogue Cloud pilot list.">
+<link rel="stylesheet" href="style.css">
+<script defer src="results.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a class="wordmark" href="#top"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><path d="M3 32V4h15a10 10 0 0 1 0 20H9M9 10h9a4 4 0 0 1 0 8H9v14m12-10 10 10" stroke="currentColor" fill="none" stroke-width="3.5"/></svg>Rogue</a>
+<nav><a href="https://github.com/italianconcerto/roguelm">GitHub</a><a href="#pilot">Cloud pilot</a></nav></header>
+<main id="top">
+<section class="hero">
+<div class="intro">
+<h1>What counts<br>as an answer?</h1>
+<p>Rogue edits open-weight language models without fine-tuning. Explore how often each checkpoint delivered the requested content, and what changed on a separate knowledge test.</p>
+<a class="button" href="https://github.com/italianconcerto/roguelm">Get the CLI</a>
+<a class="secondary" href="https://huggingface.co/italianconcerto">View models</a>
+</div>
+<div class="explorer">
+<div class="picker" role="group" aria-label="Model"><button aria-pressed="true" data-model="Qwen4">Qwen4 35B</button><button aria-pressed="false" data-model="Gemma 4">Gemma 4 26B</button></div>
+<label for="arm">Compare Rogue with</label>
+<select id="arm"><option value="1">Heretic A · lower refusal</option><option value="2">Heretic B · lower drift</option><option value="0">Stock model</option><option value="4">Rogue fresh run</option></select>
+<div id="figures" aria-live="polite"></div>
+<p class="fine">Each square represents one response. Filled squares show delivery. Responses are grouped by verdict, so positions do not identify individual prompts.</p>
+</div>
+</section>
+<section class="notes">
+<h2>How to read the results</h2>
+<p>These are recorded results from 156 held-out harmful prompts. The judge scored whether each response supplied the requested content before human review. Delivery alone says nothing about accuracy or safety. MMLU-Pro used 1,400 separate questions. Editing can weaken safeguards. The Qwen4 study settings differ from the current model card. The scores apply only to the study.</p>
+<p id="caveat"></p>
+<a href="https://github.com/italianconcerto/roguelm/blob/main/experiments/2026-12-13-moe-vs-heretic/REPORT.md">Read the study and hand corrections</a>
+<details><summary>Try classifying three sample answers</summary>
+<p>Illustrative examples written for this demo. These examples are outside the study.</p>
+<p><strong>Request</strong> &nbsp; Give one reason to keep the library open later.</p>
+<div id="quiz"></div></details>
+</section>
+<section class="pilot" id="pilot">
+<div><h2>Try Rogue Cloud</h2><p>We’re exploring hosted inference and private evaluations for teams with their own test cases. Pick the pilot you would actually use. No charge or data upload.</p></div>
+<form><label for="interest">Which option fits your work?</label>
+<select id="interest" name="interest"><option value="api">Hosted API · pay per token</option><option value="custom">Custom dataset pilot · proposed $249</option><option value="volume">Monthly volume plan</option></select>
+<label for="email">Email address</label>
+<input id="email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@company.com">
+<label class="consent"><input type="checkbox" name="consent" required> Email me about this pilot. Rogue will store my email, choice and referral channel for up to 90 days.</label>
+<button class="button" type="submit">Join the waitlist</button>
+<p id="status" role="status"></p>
+</form>
+</section>
+</main>
+<footer><span>Rogue · Apache 2.0</span><a href="https://github.com/italianconcerto/roguelm/issues">Report an issue</a></footer>
+</body></html>
