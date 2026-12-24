@@ -30,12 +30,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download v0.1.0 --repo "$GITHUB_REPOSITORY" --dir dist \
-            --pattern roguelm-0.1.0-py3-none-any.whl --pattern roguelm-0.1.0.tar.gz
+          gh release download v0.1.1 --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern roguelm-0.1.1-py3-none-any.whl --pattern roguelm-0.1.1.tar.gz
           cd dist
           sha256sum --check --strict <<'SUMS'
-          03faf198e081822a7e02b7c78e44ca78b2db33a5873baf589644fb0a1550f0ba  roguelm-0.1.0-py3-none-any.whl
-          3b07c2d10be91ff0ed3b24984b98634489d3c71b840c53e07018f18a02df62df  roguelm-0.1.0.tar.gz
+          4f777d6f20514713cf98307e7bad32d5bcee6a60f8e60c4052303a9897625022  roguelm-0.1.1-py3-none-any.whl
+          420c2cfdccc5d7875111bb973806f34efb278fe0fbff5674c1ec87bb697790c5  roguelm-0.1.1.tar.gz
           SUMS
       - name: Publish with PyPI Trusted Publishing
         if: inputs.publish

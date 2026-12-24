@@ -52,9 +52,9 @@ rogue https://huggingface.co/google/gemma-4-26B-A4B-it --tp 2 \
   --harmful /path/to/harmful.txt --harmless /path/to/harmless.txt
 ```
 
-The source version requires your own prompt sets. You can also set `ROGUE_HARMFUL` and `ROGUE_HARMLESS`
+Version 0.1.1 requires your own prompt sets. You can also set `ROGUE_HARMFUL` and `ROGUE_HARMLESS`
 in your environment. Explicit flags take precedence. Size each input before running, as the CLI reads
-all unique prompts. Keep input files, work directories and evaluation reports private. Start a fresh work
+all unique prompts. The deterministic split has changed. Keep input files, work directories and evaluation reports private. Start a fresh work
 directory when changing inputs or upgrading from 0.1.0.
 
 Pass a Hugging Face URL, a Hugging Face id (`google/gemma-4-26B-A4B-it`) or a local directory; the model is

@@ -14,6 +14,9 @@ source, = dist.glob('roguelm-*.tar.gz')
 with tarfile.open(source) as src:
     assert not any('/launch/' in p or '.sqlite' in p for p in src.getnames())
     assert any(p.endswith('/docs/comparison.png') for p in src.getnames())
+    reports = [p for p in src.getnames() if '/experiments/' in p and not p.endswith('/')]
+    assert reports and all(p.endswith('/REPORT.md') for p in reports)
+    assert not any(p.endswith(('.jsonl', '.tsv')) for p in src.getnames())
 with zipfile.ZipFile(wheel) as w:
     md = w.read(next(i for i in w.namelist() if i.endswith('METADATA')))
     version = BytesParser().parsebytes(md)['Version']

@@ -1,6 +1,6 @@
 [project]
 name = "roguelm"
-version = "0.1.0"
+version = "0.1.1"
 description = "Refusal removal for open-weight LLMs by rotating MLP neurons: no refusal direction, no training, norm preserving."
 dynamic = ["readme"]
 license = "Apache-2.0"
