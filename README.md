@@ -26,17 +26,20 @@ edited matrix keeps every singular value it had.
 
 ## Install
 
-Use Python 3.10+ in a fresh environment. Generation needs a Linux GPU server with enough memory to load
-the checkpoint in both vLLM and Transformers in separate phases. See [model requirements](#supported-models)
-before choosing a vLLM build. In particular, the default vLLM 0.35.0 resolution cannot run Qwen4.
+Install the [PyPI package](https://pypi.org/project/roguelm/) in a fresh Python 3.10+ environment:
 
 ```bash
-python -m pip install "roguelm[vllm] @ git+https://github.com/italianconcerto/roguelm.git"
+python -m pip install roguelm
 rogue --version
 rogue --help
 ```
 
-For benchmarks, install the `[vllm,bench]` extras together. For CLI help alone, omit both extras.
+For generation, install `python -m pip install "roguelm[vllm]"` on a Linux GPU server. For benchmarks,
+use `python -m pip install "roguelm[vllm,bench]"`. The GPU must have enough memory to load the
+checkpoint in vLLM and Transformers in separate phases.
+
+**Qwen4 needs a compatible runtime.** The default vLLM 0.35.0 resolution cannot run Qwen4.
+Check the [model requirements](#supported-models) before choosing a build.
 
 **Before running:** Editing weights can weaken safeguards and reduce accuracy. Evaluate in an isolated setting.
 The judge receives prompts, reasoning and responses. Its default endpoint is OpenRouter. Use an approved
