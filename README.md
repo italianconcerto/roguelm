@@ -3,9 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Rogue edits open-weight language models without using a refusal vector.</b><br>
-  On 156 held-out prompts the judge marked 144 answers as delivered for Rogue in the Qwen4 study
-  and 93 for Heretic trial A. Gemma 4 showed a smaller gap.
+  <b>Rogue edits open-weight language models without using a refusal vector.</b>
 </p>
 
 <p align="center">
