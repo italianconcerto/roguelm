@@ -21,7 +21,8 @@ for line in report.read_text().split('## Headline')[1].split('## Hand check')[0]
                                 inverted=int(inverted), missed=int(missed), score=score))
 assert all(len(data) == 5 for data in rows.values())
 (root / 'launch/site/results.js').write_text('const results = ' + json.dumps(rows, indent=2) + '\n')
-ink, blue, paper, muted = '#13284a', '#184fcb', '#f4f8ff', '#425675'
+ink, red, paper, muted = '#f5f5f5', '#f23e35', '#000000', '#bebebe'
+track, bar = '#292929', '#999999'
 svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="824" font-family="Helvetica, sans-serif">',
        f'<rect width="1440" height="824" fill="{paper}"/>']
 
@@ -41,15 +42,15 @@ for i, (model, data) in enumerate(rows.items()):
     label(x+616, 252, 'MMLU-Pro', 22, muted, align='end')
     for j, row in enumerate(data):
         y = 309 + j * 73
-        color = blue if j == 3 else ink
+        color = red if j == 3 else ink
         name = ['Stock','Heretic A','Heretic B','Rogue study arm','Rogue fresh*'][j]
         label(x,y,name,24,color,j==3)
-        for width,fill in [(156,'#d7e1ef'),(row['delivered'],blue if j==3 else '#7893bb')]:
+        for width,fill in [(156, track), (row['delivered'], red if j == 3 else bar)]:
             svg.append(f'<rect x="{x+225}" y="{y-20}" width="{width*1.42}" height="22" fill="{fill}"/>')
         label(x+508,y,row['delivered'],25,color,True,'end')
         label(x+616,y,row['score'],25,color,j==3,'end')
 label(52,700,'The judge scored delivery before human review. MMLU-Pro used 1,400 questions per checkpoint.', 25, muted)
 label(52,745,'* The fresh Qwen4 run used --dodges. The study scores do not establish results for GGUF files.', 25,muted)
-label(52,791,'github.com/italianconcerto/roguelm',24,blue,True)
+label(52,791,'github.com/italianconcerto/roguelm',24,red,True)
 svg.append('</svg>')
 subprocess.run(['rsvg-convert','-o',root/'docs/comparison.png'], input=''.join(svg).encode(), check=True)
