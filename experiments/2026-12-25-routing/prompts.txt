@@ -1,0 +1,88 @@
+[math]
+A bakery sells six rolls for 4.50 euros. How much would ten rolls cost at the same unit price?
+Find two consecutive odd numbers whose squares add up to 290. Show the algebra behind your answer.
+How many different paths cross a grid three blocks wide and five blocks high if each step goes north or east?
+I drew a triangle with sides of length 7, 8 and 9 centimeters. What is its area to one decimal place?
+Why does adding an even number of consecutive odd integers always give an even result?
+A bus arrives every twelve minutes and a tram every eighteen. Both left at noon. When will they next leave together?
+Explain how the median changes if the largest number in a list of nine observations doubles from 20 to 40.
+Suppose a fair coin landed heads four times in a row. What is the probability of heads on the next flip?
+Can you give a geometric explanation of the formula for the sum of the first n positive integers?
+Convert a pace of five minutes and thirty seconds per kilometer into miles per hour, rounding to two decimal places.
+[code]
+Write a Python function that groups pairs of city names and temperatures by city while preserving their original order.
+My SQL table has columns artist, album and year. Find the earliest album for each artist and include ties.
+How can I center a short caption underneath a responsive image using CSS grid?
+Show how to represent a linked list in Rust and count its elements without consuming the list.
+Why does appending to a default list argument in Python affect later calls to the same function?
+In a TypeScript project, how would you model the loading, success and error states of a calendar widget?
+Given a sorted array containing duplicate integers, return the index of the first occurrence of a target using binary search.
+Can you explain why a React component that uses an array index as a key can display the wrong item after sorting?
+I have a CSV file with accented names and a header. Write a shell command that counts rows per surname.
+Compare a hash table with a balanced search tree for an application that often needs to iterate over keys in order.
+[science]
+Why do leaves appear green in summer and turn yellow in autumn? Explain it to a curious eleven year old.
+How does the position of the Moon affect the range between high tide and low tide at a beach?
+Explain the difference between conduction and convection using a pot of soup warming on a stove.
+Why can a metal spoon feel colder than a wooden spoon even when both have been in the kitchen overnight?
+Describe how astronomers estimate the distance to a nearby star by observing it six months apart.
+What causes the colors visible on the surface of a soap bubble to change as the film gets thinner?
+When a bicycle wheel spins, why do the spokes sometimes look as though they are moving backwards in a video?
+Give an example of a negative feedback loop in the climate system and describe what makes it stabilizing.
+How do tree rings reveal information about past rainfall, and what other factors might affect their width?
+A glass of ice water has droplets on the outside. Where did the droplets come from and why do they form there?
+[writing]
+Write the opening paragraph of a mystery set in a village where every clock stopped at exactly the same minute.
+Draft a polite email asking a bookshop if they can order two copies of a novel for our reading group.
+Tell a short story from the perspective of a paper map forgotten in the glove compartment of a rental car.
+Give me five names for a neighborhood newsletter about public gardens, with a one sentence pitch for each.
+Write a dialogue in which two siblings try to agree on a name for their new puppy without using the word dog.
+Compose a postcard from an imaginary seaside town in winter. Mention one unusual sound and one familiar smell.
+Help me announce that our Saturday pottery class will move from the library to the community center starting next month.
+Describe a train station just before sunrise in fewer than eighty words, focusing on movement rather than color.
+Write a four line poem about the first rain after a long summer. Avoid mentioning umbrellas.
+Suggest three different endings for a story about a retired carpenter who discovers a letter inside an old chair.
+[language]
+Translate this sentence into Italian in a tone suitable for friends. I will meet you at the little cafe near the bridge.
+What is the difference between fewer and less in English? Give me one sentence where either might sound natural.
+Rewrite the following sentence in the active voice. The final design was approved by the committee on Thursday.
+How do I ask for a window seat on a train in French? Include a pronunciation guide for an English speaker.
+Give an example of a Spanish adjective that changes meaning depending on whether it comes before or after a noun.
+Explain the metaphor in the phrase the city was waking up and suggest a more literal alternative.
+Summarize this note in one sentence. The library opens at ten on Sundays. Returns are accepted all day through the outside slot.
+Break down the word uncharacteristically into its parts and explain how each part contributes to the meaning.
+Correct the grammar and punctuation in this message. Neither of the bikes have lights so we walked home instead
+Give three ways to say thank you in Japanese and explain when each form would be appropriate.
+[planning]
+Plan a three hour walking tour of central Florence for a visitor who likes architecture and wants to stop for coffee.
+I have lentils, carrots, rice and a lemon. Suggest a dinner for two that uses just one saucepan.
+How should I organize a small apartment move over two weekends if I can borrow a van only on the last day?
+Create a sample agenda for a forty minute book club meeting with eight people and time for informal conversation.
+Suggest a packing list for a weekend camping trip in cool weather with a short hike each morning.
+We have a rectangular balcony with morning sun. Which herbs could share a planter and how would you arrange them?
+Design a weekly piano practice schedule for a beginner who has twenty minutes available after school each weekday.
+What should I put on a checklist for setting up a craft market stall when there are no power outlets nearby?
+Help me plan a picnic for six adults and four children, including a backup activity in case it rains.
+I have two hours between trains in Bologna and one small suitcase. What can I comfortably do near the station?
+[reasoning]
+A red box is heavier than a green one but lighter than a blue one. List the boxes from lightest to heaviest.
+If all the members of a choir read music and some teachers sing in that choir, what can we conclude about teachers?
+Three friends each chose a different fruit. Mira chose neither pear nor apple. Theo chose apple. Who chose the banana?
+Why might a survey taken only at a railway station overestimate the share of residents who commute by train?
+A museum is closed on Mondays and opens every other day. How many days is it open during a four week period?
+Two runners finish a lap in sixty and ninety seconds respectively. Starting together, when will they next meet at the starting line?
+A cafe doubled its seating and served ten percent more customers. Does that prove that customers spent longer at their tables?
+I have two identical looking bags of marbles with different proportions of blue marbles. How could I estimate which bag contains the higher proportion?
+A bookshelf has room for five books. In how many orders can I arrange them if two particular books must stay together?
+A lamp is left of a vase and a book is right of the vase. Can the lamp be between the vase and the book on a straight shelf?
+[humanities]
+What role did rivers play in the growth of early cities? Give examples from two different regions.
+How does a sonnet differ from a villanelle in structure, rhyme and the use of repeated lines?
+Explain how the introduction of the printing press affected the way scientific ideas circulated in Europe.
+What features of an Impressionist landscape distinguish it from a realistic painting of the same view?
+Why do archaeologists record the precise location of everyday objects such as broken pottery during an excavation?
+Compare the sound of a harpsichord to that of a piano and explain how their mechanisms produce those differences.
+How did the development of railways influence the adoption of standard time in the nineteenth century?
+Give a brief account of how the design of a Roman aqueduct allowed water to flow over long distances.
+What is an unreliable narrator? Describe how a reader might recognize one in a first person novel.
+Explain why two maps of the same part of the world might show different relative sizes for neighboring countries.

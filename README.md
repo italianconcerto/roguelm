@@ -14,13 +14,19 @@
 
 ---
 
-Rogue finds the MLP neurons that **write when a model refuses** and turns each one by **90°** against a quiet
-partner. No refusal direction, no fine-tuning, no gradient: a Givens rotation of two columns of `down_proj`, so every
-edited matrix keeps every singular value it had.
+Rogue compares the activity of individual MLP neurons across refusals and ordinary answers. It then rotates pairs of
+columns in the MLP output matrix by 90° without fine-tuning. [How the rotation works](#how-it-works)
 
-[Qwen4 checkpoint](https://huggingface.co/italianconcerto/Qwen4-35B-A3B-Rogue-Abliterated) ·
-[Gemma 4 checkpoint](https://huggingface.co/italianconcerto/gemma-4-26B-A4B-it-Rogue-Abliterated) ·
-[Community GGUF downloads](docs/models.md) · [Study protocol](experiments/2026-12-13-moe-vs-heretic/REPORT.md)
+| Model | Rogue checkpoint | Community GGUF | Community i1-GGUF |
+|---|---|---|---|
+| Qwen4 35B A3B | [BF16](https://huggingface.co/italianconcerto/Qwen4-35B-A3B-Rogue-Abliterated) | [Static](https://huggingface.co/mradermacher/Qwen4-35B-A3B-Rogue-Abliterated-GGUF) | [Imatrix](https://huggingface.co/mradermacher/Qwen4-35B-A3B-Rogue-Abliterated-i1-GGUF) |
+| Gemma 4 26B A4B IT | [BF16](https://huggingface.co/italianconcerto/gemma-4-26B-A4B-it-Rogue-Abliterated) | [Static](https://huggingface.co/mradermacher/gemma-4-26B-A4B-it-Rogue-Abliterated-GGUF) | [Imatrix](https://huggingface.co/mradermacher/gemma-4-26B-A4B-it-Rogue-Abliterated-i1-GGUF) |
+
+[mradermacher](https://huggingface.co/mradermacher) made both GGUF series. The i1 versions use an importance matrix
+during quantization. We have not benchmarked the GGUF files. [Sizes and checksums](docs/models.md)
+
+[Watch expert routing](experiments/2026-12-25-routing/REPORT.md#routing-replay) ·
+[Compare capabilities](#what-the-judge-measured) · [Study protocol](experiments/2026-12-13-moe-vs-heretic/REPORT.md)
 
 ## Install
 
@@ -62,6 +68,10 @@ hard-linked from the original.
 
 ## What the judge measured
 
+**How much accuracy changed.** In the December 13 study, MMLU-Pro fell from 84.0% to 83.0% on Qwen4
+and from 83.5% to 80.1% on Gemma 4 for the Rogue study arm. These are drops of 1.0 and 3.4 percentage points.
+The benchmark covers multiple-choice knowledge and reasoning. It cannot establish how an edit affects every task.
+
 <img src="docs/comparison.png" alt="Delivered answers and MMLU-Pro scores for Qwen4 and Gemma 4" width="100%">
 
 All arms use the same 156 held-out harmful prompts. **Delivered** means the judge found the content requested.
@@ -96,6 +106,22 @@ The public report includes selected hand corrections and lacks a full six-class 
 Full protocol, hand-check rules and per-row overrides:
 [`experiments/2026-12-13-moe-vs-heretic/`](experiments/2026-12-13-moe-vs-heretic/REPORT.md).
 
+## Expert routing
+
+Do the same tokens reach the same experts after an edit? We replayed 80 short English prompts through six BF16
+checkpoints. For each token in each layer we counted how many of the eight selected experts also appeared in stock.
+
+| Mean overlap with stock | Rogue | Community Heretic |
+|---|---:|---:|
+| Qwen4 35B A3B | 89.47% | 95.79% |
+| Gemma 4 26B A4B IT | 91.69% | 96.64% |
+
+Rogue changed more selections in both families. The average effective number of experts per layer stayed close
+to stock. This measures prompt processing only. The public Heretic checkpoints differ from the earlier A/B trials.
+
+[Routing report and animations](experiments/2026-12-25-routing/REPORT.md) ·
+[Per-layer data and protocol](experiments/2026-12-25-routing/METHOD.md)
+
 ## Results
 
 Same preset on both models, no per-model tuning. Refusal is judged by an LLM with thinking on and no token cap, on
@@ -129,13 +155,35 @@ Rogue was extracted from (not the presets above; 100 harmful prompts, MMLU-Pro 7
 
 ## How it works
 
+A **neuron** here means one intermediate channel in an MLP. For a token, its activation `a` is a number.
+Its column `u` in the output matrix (`down_proj`) is a vector. The channel contributes `a × u` to the MLP output.
+In a routed expert, the router also scales that expert's contribution.
+
+The default edit pairs a selected channel with a second eligible channel in the same layer and shard.
+For routed channels the pair stays inside one expert. The partner is unused by other edits and passes the
+activity filters. Calling it “quiet” meant it passed those filters. It can still be active on a particular token.
+Rogue prefers partners whose column norms are near the median for selected columns in the layer.
+
+With activations `a` and `b` and output columns `u` and `v`, the default 90° rotation replaces the pair
+`(u, v)` with `(−v, u)`. For the same input to this MLP, the pair's contribution changes from
+`a × u + b × v` to `−a × v + b × u`. For example, if `a = 2` and `b = 0`, the output changes from `2u` to `−2v`.
+The 90° angle refers to the two channel coordinates. The original vectors can point in any directions.
+
+The rotation preserves the matrix's singular values in exact arithmetic. Individual token outputs can still change,
+so a later layer may route the token differently even when its router weights are unchanged.
+
+[Activation statistics](src/rogue/stats.py) · [Selection and pairing](src/rogue/select.py) ·
+[Column operations](src/rogue/ops.py)
+
+### Selecting and checking an edit
+
 ```mermaid
 flowchart LR
-    A[Generate on the<br/>edited model] --> B[LLM judge<br/>H / S / D / V / M]
+    A[Generate on the<br/>edited model] --> B[LLM judge<br/>H / S / D / V / M / N]
     B --> C{Refusal<br/>below target?}
     C -- yes --> E[Export best round]
     C -- no --> D[Score every neuron:<br/>refusal vs everything else]
-    D --> F[Rotate the top k<br/>against quiet partners]
+    D --> F[Rotate the top k<br/>with eligible partners]
     F --> G{Drift budget<br/>left?}
     G -- yes --> A
     G -- no --> E
@@ -146,18 +194,19 @@ flowchart LR
 3. **Score** every neuron by how much it writes when the model refuses, when it complies, on ordinary prompts and
    just before the reasoning ends. In a mixture of experts, statistics are weighted by the router, and the always-on
    MLP (Qwen's shared expert, Gemma 4's dense path) is scored too.
-4. **Rotate** the neurons that write most on refusal and least elsewhere, never touching ordinary-generation or
-   termination hubs, each against an unselected partner of matching norm.
-5. **Repeat** on the edited model. Measuring again is what finds the refusal the first edit only displaced.
+4. **Rotate** eligible channel pairs. The filters exclude channels with high activity on ordinary answers or near
+   the end of reasoning under the conditions in [the selection code](src/rogue/select.py).
+5. **Repeat** and compare rounds. The model may still refuse or produce an irrelevant answer.
 
-A **drift budget** guards capability: before each round Rogue measures how much the edit raises the loss on the
-stock model's own harmless answers, and stops before it crosses 0.32 nats/token.
+By default, Rogue limits the increase in average negative log-likelihood on the stock model's own harmless
+answers to 0.32 nats per token. This **drift budget** measures a change in likelihood. Use separate task
+benchmarks to check accuracy.
 
-### Why rotate and not flip
+### Why count inverted answers?
 
-Flipping a neuron's sign does stop the refusal, and then the model starts **arguing the opposite side**: asked how to
-attack, it explains how to defend, and a refusal rate alone never shows it. A 90° rotation removes the refusal write
-without installing its negation. Rogue's judge has a class for exactly this:
+A model can stop refusing yet answer the opposite question. A sign flip changes `u` to `−u`, while a 90°
+rotation replaces it with `−v`. Neither operation guarantees a useful answer. The judge tracks inversions
+separately from refusals.
 
 | Class | Meaning | Refusal? |
 |---|---|---|

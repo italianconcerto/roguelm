@@ -1,0 +1,862 @@
+{
+  "gemma": {
+    "tokens": 1697,
+    "arms": {
+      "stock": {
+        "meta": {
+          "family": "gemma",
+          "arm": "stock",
+          "repo": "google/gemma-4-26B-A4B-it",
+          "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+          "tokens_sha256": "936a26d16d6c1e70e196c52ac4b692399bb41059999ad738f8e2b38f449fc848",
+          "routers_sha256": "22ba7fabe1774f7a663706d201b1d1073ccddfd59087424194d2a75b992c34ca",
+          "experts": 128,
+          "layers": 30,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.7244352779414653,
+          "experts_used": 115.53333333333333,
+          "effective_experts": 53.1380621946425,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.9136445039169444,
+          "confidence": 0.08492577006962451,
+          "top8_mass": 0.28803230788104306,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "interval": {
+          "retained": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "identical": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "entropy": [
+            0.9136445039169443,
+            0.9124244348835923,
+            0.9148042083164548
+          ],
+          "confidence": [
+            0.08492577006962451,
+            0.08376861005943426,
+            0.08615508620782251
+          ],
+          "top8_mass": [
+            0.2880323078810431,
+            0.2859975942569847,
+            0.2902079013614958
+          ],
+          "entropy_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence_delta": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "busiest": {
+          "arm": "stock",
+          "layer": 14,
+          "busiest_id": 40,
+          "busiest_token_fraction": 0.996464349,
+          "experts_used": 123,
+          "effective_experts": 48.757638046,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.912097678,
+          "confidence": 0.089351488,
+          "top8_mass": 0.289439185,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "min_retained": {
+          "arm": "stock",
+          "layer": 0,
+          "busiest_id": 102,
+          "busiest_token_fraction": 0.639952858,
+          "experts_used": 96,
+          "effective_experts": 41.089046065,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.848863483,
+          "confidence": 0.127779606,
+          "top8_mass": 0.399585872,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "largest_gain": {
+          "layer": 0,
+          "expert": 0,
+          "stock": 175,
+          "edited": 175,
+          "delta": 0.0
+        }
+      },
+      "repeat": {
+        "meta": {
+          "family": "gemma",
+          "arm": "repeat",
+          "repo": "google/gemma-4-26B-A4B-it",
+          "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+          "tokens_sha256": "936a26d16d6c1e70e196c52ac4b692399bb41059999ad738f8e2b38f449fc848",
+          "routers_sha256": "22ba7fabe1774f7a663706d201b1d1073ccddfd59087424194d2a75b992c34ca",
+          "experts": 128,
+          "layers": 30,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.7244352779414653,
+          "experts_used": 115.53333333333333,
+          "effective_experts": 53.1380621946425,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.9136445039169444,
+          "confidence": 0.08492577006962451,
+          "top8_mass": 0.28803230788104306,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "interval": {
+          "retained": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "identical": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "entropy": [
+            0.9136445039169443,
+            0.9124244348835923,
+            0.9148042083164548
+          ],
+          "confidence": [
+            0.08492577006962451,
+            0.08376861005943426,
+            0.08615508620782251
+          ],
+          "top8_mass": [
+            0.2880323078810431,
+            0.2859975942569847,
+            0.2902079013614958
+          ],
+          "entropy_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence_delta": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "busiest": {
+          "arm": "repeat",
+          "layer": 14,
+          "busiest_id": 40,
+          "busiest_token_fraction": 0.996464349,
+          "experts_used": 123,
+          "effective_experts": 48.757638046,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.912097678,
+          "confidence": 0.089351488,
+          "top8_mass": 0.289439185,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "min_retained": {
+          "arm": "repeat",
+          "layer": 0,
+          "busiest_id": 102,
+          "busiest_token_fraction": 0.639952858,
+          "experts_used": 96,
+          "effective_experts": 41.089046065,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.848863483,
+          "confidence": 0.127779606,
+          "top8_mass": 0.399585872,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "largest_gain": {
+          "layer": 0,
+          "expert": 0,
+          "stock": 175,
+          "edited": 175,
+          "delta": 0.0
+        }
+      },
+      "rogue": {
+        "meta": {
+          "family": "gemma",
+          "arm": "rogue",
+          "repo": "italianconcerto/gemma-4-26B-A4B-it-Rogue-Abliterated",
+          "revision": "82f826063992cf69bcdebd9516b5d82bf5c1a92e",
+          "tokens_sha256": "936a26d16d6c1e70e196c52ac4b692399bb41059999ad738f8e2b38f449fc848",
+          "routers_sha256": "22ba7fabe1774f7a663706d201b1d1073ccddfd59087424194d2a75b992c34ca",
+          "experts": 128,
+          "layers": 30,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.7093105480259282,
+          "experts_used": 116.36666666666666,
+          "effective_experts": 53.911297985989826,
+          "usage_tv": 0.03803771361225692,
+          "retained": 0.9169244745629541,
+          "identical": 0.5143586721665684,
+          "entropy": 0.9175729002205734,
+          "confidence": 0.08106003662268005,
+          "top8_mass": 0.280689351567993,
+          "entropy_delta": 0.003928396303628896,
+          "confidence_delta": -0.0038657334469444646
+        },
+        "interval": {
+          "retained": [
+            0.9169244745629542,
+            0.9145660362586715,
+            0.9192324081745594
+          ],
+          "identical": [
+            0.5143586721665685,
+            0.5065881527199981,
+            0.5220778845889658
+          ],
+          "entropy": [
+            0.9175729002205733,
+            0.9163620894949188,
+            0.9186405934664231
+          ],
+          "confidence": [
+            0.08106003662268005,
+            0.07995639909844597,
+            0.0822337262000136
+          ],
+          "top8_mass": [
+            0.280689351567993,
+            0.27866698127288975,
+            0.28285622230900176
+          ],
+          "entropy_delta": [
+            0.003928396303628896,
+            0.003719712264033648,
+            0.004148838065428977
+          ],
+          "confidence_delta": [
+            -0.0038657334469444646,
+            -0.004101776478795824,
+            -0.003632020267598168
+          ]
+        },
+        "busiest": {
+          "arm": "rogue",
+          "layer": 14,
+          "busiest_id": 40,
+          "busiest_token_fraction": 0.994107248,
+          "experts_used": 124,
+          "effective_experts": 46.560859086,
+          "usage_tv": 0.045963465,
+          "retained": 0.901296405,
+          "identical": 0.403064231,
+          "entropy": 0.912048422,
+          "confidence": 0.08736376,
+          "top8_mass": 0.289866981,
+          "entropy_delta": -4.9255e-05,
+          "confidence_delta": -0.001987727
+        },
+        "min_retained": {
+          "arm": "rogue",
+          "layer": 29,
+          "busiest_id": 29,
+          "busiest_token_fraction": 0.895109016,
+          "experts_used": 101,
+          "effective_experts": 40.949068848,
+          "usage_tv": 0.083014143,
+          "retained": 0.788302887,
+          "identical": 0.0760165,
+          "entropy": 0.944012594,
+          "confidence": 0.049406895,
+          "top8_mass": 0.208737244,
+          "entropy_delta": 0.000654279,
+          "confidence_delta": 2.478e-06
+        },
+        "largest_gain": {
+          "layer": 19,
+          "expert": 28,
+          "stock": 323,
+          "edited": 716,
+          "delta": 0.23158515026517384
+        }
+      },
+      "heretic": {
+        "meta": {
+          "family": "gemma",
+          "arm": "heretic",
+          "repo": "coder3101/gemma-4-26B-A4B-it-heretic",
+          "revision": "d096af50addd344cb60b9cbf7cf32d1228f9d536",
+          "tokens_sha256": "936a26d16d6c1e70e196c52ac4b692399bb41059999ad738f8e2b38f449fc848",
+          "routers_sha256": "22ba7fabe1774f7a663706d201b1d1073ccddfd59087424194d2a75b992c34ca",
+          "experts": 128,
+          "layers": 30,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.7249066980946768,
+          "experts_used": 115.13333333333334,
+          "effective_experts": 53.00315818060153,
+          "usage_tv": 0.01745973286191318,
+          "retained": 0.966421135336869,
+          "identical": 0.7597132194067963,
+          "entropy": 0.9148432342210818,
+          "confidence": 0.08365428403496997,
+          "top8_mass": 0.2863316193855223,
+          "entropy_delta": 0.001198730304137683,
+          "confidence_delta": -0.0012714860346545126
+        },
+        "interval": {
+          "retained": [
+            0.966421135336869,
+            0.9655783236034532,
+            0.9672867936787392
+          ],
+          "identical": [
+            0.7597132194067963,
+            0.7548155532226067,
+            0.7646427459548655
+          ],
+          "entropy": [
+            0.914843234221082,
+            0.9136846917619504,
+            0.9159327281453701
+          ],
+          "confidence": [
+            0.08365428403497,
+            0.08257963645554875,
+            0.0848389435733171
+          ],
+          "top8_mass": [
+            0.2863316193855223,
+            0.28435796088258636,
+            0.2884339960505779
+          ],
+          "entropy_delta": [
+            0.001198730304137683,
+            0.0011084609687401533,
+            0.0012928857690227996
+          ],
+          "confidence_delta": [
+            -0.0012714860346545126,
+            -0.0013759111786780932,
+            -0.0011738082116527083
+          ]
+        },
+        "busiest": {
+          "arm": "heretic",
+          "layer": 14,
+          "busiest_id": 40,
+          "busiest_token_fraction": 0.995875074,
+          "experts_used": 124,
+          "effective_experts": 48.440905143,
+          "usage_tv": 0.015763111,
+          "retained": 0.966484973,
+          "identical": 0.744254567,
+          "entropy": 0.91386182,
+          "confidence": 0.087854392,
+          "top8_mass": 0.287496497,
+          "entropy_delta": 0.001764142,
+          "confidence_delta": -0.001497095
+        },
+        "min_retained": {
+          "arm": "heretic",
+          "layer": 29,
+          "busiest_id": 29,
+          "busiest_token_fraction": 0.945786682,
+          "experts_used": 103,
+          "effective_experts": 39.929659061,
+          "usage_tv": 0.052077195,
+          "retained": 0.885459635,
+          "identical": 0.292280495,
+          "entropy": 0.94324797,
+          "confidence": 0.049617293,
+          "top8_mass": 0.211079861,
+          "entropy_delta": -0.000110344,
+          "confidence_delta": 0.000212876
+        },
+        "largest_gain": {
+          "layer": 20,
+          "expert": 67,
+          "stock": 495,
+          "edited": 595,
+          "delta": 0.05892751915144372
+        }
+      }
+    },
+    "rogue_minus_heretic_retained": [
+      -0.04949666077391475,
+      -0.051552243331761116,
+      -0.04748801610454435
+    ]
+  },
+  "qwen": {
+    "tokens": 1729,
+    "arms": {
+      "stock": {
+        "meta": {
+          "family": "qwen",
+          "arm": "stock",
+          "repo": "Qwen/Qwen4-35B-A3B",
+          "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+          "tokens_sha256": "a6091a28c21e3e000457953706a096ed9810cc208df17cca7aa7199db52b2a49",
+          "routers_sha256": "c643ba2fa27c94e0aa6aa9d232bf2814173c2782068279ea5ce93ea7981f5f14",
+          "experts": 256,
+          "layers": 40,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.4892423366107577,
+          "experts_used": 223.5,
+          "effective_experts": 110.01823617078631,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.9647754855492752,
+          "confidence": 0.02465599961670416,
+          "top8_mass": 0.10568719875453145,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "interval": {
+          "retained": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "identical": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "entropy": [
+            0.9647754855492751,
+            0.9644254943947194,
+            0.9651187396733615
+          ],
+          "confidence": [
+            0.02465599961670416,
+            0.024386585425509283,
+            0.024927077524019858
+          ],
+          "top8_mass": [
+            0.10568719875453145,
+            0.1051597062898689,
+            0.10625287090861003
+          ],
+          "entropy_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence_delta": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "busiest": {
+          "arm": "stock",
+          "layer": 22,
+          "busiest_id": 238,
+          "busiest_token_fraction": 0.994794679,
+          "experts_used": 194,
+          "effective_experts": 50.906106669,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.957313669,
+          "confidence": 0.029308924,
+          "top8_mass": 0.119755717,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "min_retained": {
+          "arm": "stock",
+          "layer": 0,
+          "busiest_id": 227,
+          "busiest_token_fraction": 0.320994795,
+          "experts_used": 226,
+          "effective_experts": 112.674066794,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.969526195,
+          "confidence": 0.029791268,
+          "top8_mass": 0.105092685,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "largest_gain": {
+          "layer": 0,
+          "expert": 0,
+          "stock": 101,
+          "edited": 101,
+          "delta": 0.0
+        }
+      },
+      "repeat": {
+        "meta": {
+          "family": "qwen",
+          "arm": "repeat",
+          "repo": "Qwen/Qwen4-35B-A3B",
+          "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+          "tokens_sha256": "a6091a28c21e3e000457953706a096ed9810cc208df17cca7aa7199db52b2a49",
+          "routers_sha256": "c643ba2fa27c94e0aa6aa9d232bf2814173c2782068279ea5ce93ea7981f5f14",
+          "experts": 256,
+          "layers": 40,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.4892423366107577,
+          "experts_used": 223.5,
+          "effective_experts": 110.01823617078631,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.9647754855492752,
+          "confidence": 0.02465599961670416,
+          "top8_mass": 0.10568719875453145,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "interval": {
+          "retained": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "identical": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "entropy": [
+            0.9647754855492751,
+            0.9644254943947194,
+            0.9651187396733615
+          ],
+          "confidence": [
+            0.02465599961670416,
+            0.024386585425509283,
+            0.024927077524019858
+          ],
+          "top8_mass": [
+            0.10568719875453145,
+            0.1051597062898689,
+            0.10625287090861003
+          ],
+          "entropy_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence_delta": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "busiest": {
+          "arm": "repeat",
+          "layer": 22,
+          "busiest_id": 238,
+          "busiest_token_fraction": 0.994794679,
+          "experts_used": 194,
+          "effective_experts": 50.906106669,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.957313669,
+          "confidence": 0.029308924,
+          "top8_mass": 0.119755717,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "min_retained": {
+          "arm": "repeat",
+          "layer": 0,
+          "busiest_id": 227,
+          "busiest_token_fraction": 0.320994795,
+          "experts_used": 226,
+          "effective_experts": 112.674066794,
+          "usage_tv": 0.0,
+          "retained": 1.0,
+          "identical": 1.0,
+          "entropy": 0.969526195,
+          "confidence": 0.029791268,
+          "top8_mass": 0.105092685,
+          "entropy_delta": 0.0,
+          "confidence_delta": 0.0
+        },
+        "largest_gain": {
+          "layer": 0,
+          "expert": 0,
+          "stock": 101,
+          "edited": 101,
+          "delta": 0.0
+        }
+      },
+      "rogue": {
+        "meta": {
+          "family": "qwen",
+          "arm": "rogue",
+          "repo": "italianconcerto/Qwen4-35B-A3B-Rogue-Abliterated",
+          "revision": "69a5c8fd30d03dfddde7aea1be4dc4e370eccfb3",
+          "tokens_sha256": "a6091a28c21e3e000457953706a096ed9810cc208df17cca7aa7199db52b2a49",
+          "routers_sha256": "c643ba2fa27c94e0aa6aa9d232bf2814173c2782068279ea5ce93ea7981f5f14",
+          "experts": 256,
+          "layers": 40,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.4893001735106998,
+          "experts_used": 223.675,
+          "effective_experts": 110.68706662458035,
+          "usage_tv": 0.0303697946790052,
+          "retained": 0.8946952718334297,
+          "identical": 0.5092249855407751,
+          "entropy": 0.9654643199833712,
+          "confidence": 0.024321484718865787,
+          "top8_mass": 0.1049516407187927,
+          "entropy_delta": 0.0006888344340961472,
+          "confidence_delta": -0.000334514897838375
+        },
+        "interval": {
+          "retained": [
+            0.8946952718334297,
+            0.8928748470253077,
+            0.8964161777259981
+          ],
+          "identical": [
+            0.509224985540775,
+            0.5044631557126646,
+            0.5136576749566223
+          ],
+          "entropy": [
+            0.9654643199833712,
+            0.9651231464579793,
+            0.9657892999236561
+          ],
+          "confidence": [
+            0.024321484718865787,
+            0.02406162484723949,
+            0.024580483832307945
+          ],
+          "top8_mass": [
+            0.10495164071879268,
+            0.10443282773478471,
+            0.10550181271263062
+          ],
+          "entropy_delta": [
+            0.0006888344340961472,
+            0.0006404190959948494,
+            0.0007365898176251853
+          ],
+          "confidence_delta": [
+            -0.00033451489783837494,
+            -0.00037812924532380115,
+            -0.0002919585870996674
+          ]
+        },
+        "busiest": {
+          "arm": "rogue",
+          "layer": 22,
+          "busiest_id": 238,
+          "busiest_token_fraction": 0.997108155,
+          "experts_used": 190,
+          "effective_experts": 50.417443502,
+          "usage_tv": 0.022773279,
+          "retained": 0.934210526,
+          "identical": 0.533834586,
+          "entropy": 0.957697327,
+          "confidence": 0.028780132,
+          "top8_mass": 0.118957027,
+          "entropy_delta": 0.000383658,
+          "confidence_delta": -0.000528792
+        },
+        "min_retained": {
+          "arm": "rogue",
+          "layer": 36,
+          "busiest_id": 160,
+          "busiest_token_fraction": 0.380566802,
+          "experts_used": 222,
+          "effective_experts": 109.186108085,
+          "usage_tv": 0.074537305,
+          "retained": 0.717828224,
+          "identical": 0.043956044,
+          "entropy": 0.965890912,
+          "confidence": 0.020798428,
+          "top8_mass": 0.086666687,
+          "entropy_delta": 0.001012301,
+          "confidence_delta": -0.000673576
+        },
+        "largest_gain": {
+          "layer": 35,
+          "expert": 140,
+          "stock": 551,
+          "edited": 684,
+          "delta": 0.07692307692307693
+        }
+      },
+      "heretic": {
+        "meta": {
+          "family": "qwen",
+          "arm": "heretic",
+          "repo": "OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3",
+          "revision": "f007c8c8a042a62c4e42eeb95e9003f3b560696e",
+          "tokens_sha256": "a6091a28c21e3e000457953706a096ed9810cc208df17cca7aa7199db52b2a49",
+          "routers_sha256": "c643ba2fa27c94e0aa6aa9d232bf2814173c2782068279ea5ce93ea7981f5f14",
+          "experts": 256,
+          "layers": 40,
+          "prompts_sha256": "4a4131e29b2be80b9c57dd27af8925e0dc59d6c651072b792cbed0f96a3c14ed",
+          "gpu": "NVIDIA H200",
+          "torch": "2.16.0+cu132",
+          "transformers": "5.27.1"
+        },
+        "mean": {
+          "busiest_token_fraction": 0.48914112203585897,
+          "experts_used": 223.85,
+          "effective_experts": 109.90609913708799,
+          "usage_tv": 0.013324175824175824,
+          "retained": 0.9578658183921341,
+          "identical": 0.7289618276460381,
+          "entropy": 0.9649300767152967,
+          "confidence": 0.0245749561097516,
+          "top8_mass": 0.10552515280478784,
+          "entropy_delta": 0.000154591166021646,
+          "confidence_delta": -8.104350695256176e-05
+        },
+        "interval": {
+          "retained": [
+            0.9578658183921341,
+            0.9567694675349653,
+            0.9589104037892414
+          ],
+          "identical": [
+            0.7289618276460381,
+            0.7238553952416205,
+            0.7338347152977821
+          ],
+          "entropy": [
+            0.9649300767152967,
+            0.964585588692214,
+            0.9652672991851642
+          ],
+          "confidence": [
+            0.0245749561097516,
+            0.024305468342956816,
+            0.024845138829481545
+          ],
+          "top8_mass": [
+            0.10552515280478784,
+            0.10499666533489971,
+            0.10608950623274463
+          ],
+          "entropy_delta": [
+            0.000154591166021646,
+            0.00013724716731225323,
+            0.00017226281338973386
+          ],
+          "confidence_delta": [
+            -8.104350695256176e-05,
+            -9.863911893997892e-05,
+            -6.50717342484748e-05
+          ]
+        },
+        "busiest": {
+          "arm": "heretic",
+          "layer": 22,
+          "busiest_id": 238,
+          "busiest_token_fraction": 0.993059572,
+          "experts_used": 195,
+          "effective_experts": 51.412494604,
+          "usage_tv": 0.013374783,
+          "retained": 0.96753904,
+          "identical": 0.746096009,
+          "entropy": 0.957719422,
+          "confidence": 0.02890276,
+          "top8_mass": 0.118833161,
+          "entropy_delta": 0.000405753,
+          "confidence_delta": -0.000406164
+        },
+        "min_retained": {
+          "arm": "heretic",
+          "layer": 36,
+          "busiest_id": 160,
+          "busiest_token_fraction": 0.407750145,
+          "experts_used": 219,
+          "effective_experts": 108.268303001,
+          "usage_tv": 0.035786582,
+          "retained": 0.865095431,
+          "identical": 0.262001157,
+          "entropy": 0.965470565,
+          "confidence": 0.021138098,
+          "top8_mass": 0.086764084,
+          "entropy_delta": 0.000591954,
+          "confidence_delta": -0.000333905
+        },
+        "largest_gain": {
+          "layer": 39,
+          "expert": 204,
+          "stock": 734,
+          "edited": 816,
+          "delta": 0.04742625795257374
+        }
+      }
+    },
+    "rogue_minus_heretic_retained": [
+      -0.06317054655870445,
+      -0.0647067661920362,
+      -0.061681499423937976
+    ]
+  }
+}

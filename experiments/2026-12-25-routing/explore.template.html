@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rogue | MoE routing on 80 prompts</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 5%;max-width:1280px;background:#090909;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(28px,5vw,46px);margin:14px 0}
+h2{font-size:23px;margin:26px 0 12px}
+p,small{color:#c1c1c1}p{margin:8px 0 20px;max-width:85ch}
+header,section,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #383838;padding-bottom:18px}
+header b{letter-spacing:.16em;color:#ff5449;font-family:monospace;font-size:17px}
+label{color:#ddd}select,input{font:inherit;background:#161616;color:white;padding:7px;border:1px solid #484848;border-radius:4px;accent-color:#f23e35;vertical-align:middle}
+select:focus,input:focus{outline:2px solid #ff665d}
+#layer{flex:1;min-width:120px;padding:0}output{min-width:75px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+#lines{cursor:crosshair}#bars{cursor:crosshair}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:12px 0}
+.legend span:before{display:inline-block;content:'';width:14px;height:4px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}td,th{padding:9px 10px;text-align:right;border-bottom:1px solid #303030}th{font-weight:500;color:#bbb}
+td:first-child,th:first-child{text-align:left;padding-left:0}footer{margin-top:24px;padding-top:10px;border-top:1px solid #383838;font-size:14px}#detail{color:white;min-height:1.5em}
+@media(max-width:650px){body{padding:20px 4%}svg{min-width:650px}.scroll{padding-bottom:8px}#metric{max-width:100%}}
+</style>
+<header><b>ROGUE / ROUTING</b><label>Checkpoint family <select id="family"><option value="qwen">Qwen4 35B A3B</option><option value="gemma">Gemma 4 26B A4B</option></select></label></header>
+<h1>Which experts did the router choose?</h1>
+<p id="intro"></p>
+<section><label>Metric <select id="metric">
+<option value="retained">Top-8 overlap with stock</option>
+<option value="identical">Unchanged top-8 sets</option>
+<option value="confidence">Mean top-1 probability</option>
+<option value="top8_mass">Mean top-8 probability mass</option>
+<option value="entropy">Normalized router entropy</option>
+<option value="busiest_token_fraction">Busiest expert coverage</option>
+<option value="effective_experts">Effective expert count</option>
+<option value="usage_tv">Total variation in expert usage</option>
+</select></label><div class="legend" id="legend"></div></section>
+<div class="scroll"><svg id="lines" viewBox="0 0 1000 248" role="img" aria-label="Routing metric by decoder layer"></svg></div>
+<small id="definition"></small>
+<h2>Inspect a decoder layer</h2>
+<div class="row"><output id="selected" for="layer"></output><input type="range" min="0" value="0" id="layer" aria-label="Layer index"><small id="last"></small></div>
+<div class="scroll"><table><thead><tr><th>Checkpoint</th><th>Top-8 overlap</th><th>Top-1 prob.</th><th>Entropy</th><th>Experts used</th><th>Busiest expert</th><th>Coverage</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Share of tokens routed to each expert</h2>
+<div class="scroll"><svg id="bars" viewBox="0 0 1000 280" role="img" aria-label="Token coverage by expert index for three checkpoints"></svg></div>
+<label>Expert <input type="number" id="expert" min="0" value="0"></label>
+<p id="detail"></p>
+<footer><p>Each user token selects eight distinct experts per layer. Coverage sums to 800% across experts. Hover over the chart or enter an expert ID to see exact counts. Layer and expert indices start at zero.</p>
+<p>BF16 checkpoints from Hugging Face. The Heretic checkpoints are public community releases, separate from the historical A/B trials. The repeat uses the same stock weights. This probe covers prompt processing only. It cannot establish answer quality or routing during generation.</p></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const arms=['stock','heretic','rogue'], names={stock:'Stock',rogue:'Rogue',heretic:'Heretic',repeat:'Stock repeat'};
+const color={stock:'#f5f5f5',repeat:'#b3b3b3',rogue:'#ff5047',heretic:'#d5a35b'};
+const definitions={
+ retained:'Fraction of the eight selected experts also chosen by stock for the same token. Order is ignored.',
+ identical:'Share of tokens whose entire set of eight experts matches stock.',
+ confidence:'Average probability of the most likely expert before the top-8 cutoff.',
+ top8_mass:'Average total probability assigned to the eight chosen experts before renormalization.',
+ entropy:'Mean token entropy divided by the log of the number of experts. A uniform router scores 100%.',
+ busiest_token_fraction:'Share of user tokens selecting the most frequently chosen expert in this layer.',
+ effective_experts:'Exponential of the entropy of pooled expert assignment shares. Larger values mean broader usage.',
+ usage_tv:'Half the sum of absolute differences between pooled assignment shares and stock.'};
+const pct=x=>(100*x).toFixed(2)+'%';
+$('legend').innerHTML=arms.map(a=>'<span style="--c:'+color[a]+'">'+names[a]+'</span>').join('');
+let d,n,count,experts;
+function label(x,y,t,align='middle'){return '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="#bcbcbc" font-size="14">'+t+'</text>'}
+function line(x,y,x2,y2,c){return '<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'"/>'}
+function display(){
+ const l=+$('layer').value,k=$('metric').value, points=arms.flatMap(a=>d[a].map(v=>v[k]));
+ const lo=Math.max(0,Math.floor(Math.min(...points)*100)/100-.005),hi=Math.max(lo+.01,Math.max(...points));
+ const x=i=>76+900*i/(count-1),y=v=>209-188*(v-lo)/(hi-lo);
+ let svg='';
+ for(let i=0;i<5;i++){
+  const v=lo+i*(hi-lo)/4;
+  svg+=line(76,y(v),976,y(v),'#333')+label(66,y(v)+5,k=='effective_experts'?v.toFixed(1):(v*100).toFixed(2)+'%','end')
+ }
+ for(let i=0;i<count;i++)if(i%5==0||i==count-1)svg+=label(x(i),236,i);
+ svg+=line(x(l),10,x(l),215,'#777');
+ for(const a of arms){
+  svg+='<polyline stroke="'+color[a]+'" fill="none" stroke-width="2.6" points="'+d[a].map((r,i)=>x(i)+','+y(r[k])).join(' ')+'"/>';
+  svg+='<circle cx="'+x(l)+'" cy="'+y(d[a][l][k])+'" r="4" fill="'+color[a]+'"/>'
+ }
+ $('lines').innerHTML=svg;
+ $('definition').textContent=definitions[k]+' Layer '+l+' — '+arms.map(a=>names[a]+' '+(k=='effective_experts'?d[a][l][k].toFixed(2):pct(d[a][l][k]))).join(' · ');
+ $('selected').textContent='Layer '+l;
+ $('rows').innerHTML=[...arms,'repeat'].map(a=>{
+  const r=d[a][l];return '<tr><td style="color:'+color[a]+'">'+names[a]+'</td>'+[pct(r.retained),pct(r.confidence),pct(r.entropy),r.experts_used,'#'+r.busiest_id,pct(r.busiest_token_fraction)].map(t=>'<td>'+t+'</td>').join('')+'</tr>'
+ }).join('');
+ const peak=Math.max(...arms.map(a=>d[a][l].busiest_token_fraction)),w=900/experts;
+ svg='';
+ for(let j=0;j<3;j++){
+  const a=arms[j],base=80+86*j;
+  svg+=label(65,base-25,names[a],'end')+line(76,base,976,base,'#555');
+  d[a][l].hits.forEach((v,i)=>{const h=67*v/n/peak;svg+='<rect x="'+(76+w*i)+'" y="'+(base-h)+'" width="'+(w-.35)+'" height="'+h+'" fill="'+color[a]+'"/>'})
+ }
+ for(let i=0;i<experts;i+=experts/8)svg+=label(76+w*(i+.5),275,i);
+ $('bars').innerHTML=svg+label(976,275,experts-1,'end')+'<line id="guide" stroke="#fff" opacity=".8" y1="8" y2="255"/>';
+ $('expert').value=d.rogue[l].busiest_id; detail()
+}
+function detail(){
+ const e=Math.round(Math.min(experts-1,Math.max(0,+$('expert').value))),x=76+900*(e+.5)/experts;
+ for(const k of ['x1','x2'])$('guide').setAttribute(k,x);
+ $('detail').textContent='#'+e+'   '+arms.map(a=>{let v=d[a][+$('layer').value].hits[e];return names[a]+' '+v+'/'+n+' ('+pct(v/n)+')'}).join(' · ')
+}
+function reset(){
+ d=data[$('family').value]; count=d.stock.length;experts=d.stock[0].hits.length;n=d.stock[0].hits.reduce((a,b)=>a+b,0)/8;
+ $('intro').textContent='80 benign prompts · '+n.toLocaleString('en-US')+' user tokens · '+count+' layers · 8 of '+experts+' experts selected per token. All three checkpoints saw identical input IDs within this family.';
+ $('layer').max=count-1;$('layer').value=count-1;$('last').textContent=count-1;$('expert').max=experts-1;display()
+}
+function fraction(ev){let r=ev.currentTarget.getBoundingClientRect();return Math.max(0,Math.min(1,((ev.clientX-r.left)/r.width*1000-76)/900))}
+$('lines').onclick=ev=>{$('layer').value=Math.round(fraction(ev)*(count-1));display()};
+$('bars').onpointermove=ev=>{$('expert').value=Math.min(experts-1,Math.floor(fraction(ev)*experts));detail()};
+$('expert').oninput=detail;$('layer').oninput=display;$('metric').onchange=display;$('family').onchange=reset;reset();
+</script>
+</html>

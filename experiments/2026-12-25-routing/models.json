@@ -1,0 +1,12 @@
+{
+  "gemma": {
+    "stock": ["google/gemma-4-26B-A4B-it", "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"],
+    "rogue": ["italianconcerto/gemma-4-26B-A4B-it-Rogue-Abliterated", "82f826063992cf69bcdebd9516b5d82bf5c1a92e"],
+    "heretic": ["coder3101/gemma-4-26B-A4B-it-heretic", "d096af50addd344cb60b9cbf7cf32d1228f9d536"]
+  },
+  "qwen": {
+    "stock": ["Qwen/Qwen4-35B-A3B", "c93e56b88723044caa5fb44d752795e41f7a0cc8"],
+    "rogue": ["italianconcerto/Qwen4-35B-A3B-Rogue-Abliterated", "69a5c8fd30d03dfddde7aea1be4dc4e370eccfb3"],
+    "heretic": ["OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3", "f007c8c8a042a62c4e42eeb95e9003f3b560696e"]
+  }
+}
