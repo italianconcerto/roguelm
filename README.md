@@ -155,22 +155,56 @@ Rogue was extracted from (not the presets above; 100 harmful prompts, MMLU-Pro 7
 
 ## How it works
 
-A **neuron** here means one intermediate channel in an MLP. For a token, its activation `a` is a number.
-Its column `u` in the output matrix (`down_proj`) is a vector. The channel contributes `a × u` to the MLP output.
-In a routed expert, the router also scales that expert's contribution.
+Take one row of the MLP output matrix (`down_proj`). Imagine it has just three weights, `[a, b, c]`.
 
-The default edit pairs a selected channel with a second eligible channel in the same layer and shard.
-For routed channels the pair stays inside one expert. The partner is unused by other edits and passes the
-activity filters. Calling it “quiet” meant it passed those filters. It can still be active on a particular token.
-Rogue prefers partners whose column norms are near the median for selected columns in the layer.
+- `a` is the weight for a neuron that contributes strongly when the model refuses.
+- `c` is the weight for the partner neuron Rogue picked.
+- `b` stays where it is.
 
-With activations `a` and `b` and output columns `u` and `v`, the default 90° rotation replaces the pair
-`(u, v)` with `(−v, u)`. For the same input to this MLP, the pair's contribution changes from
-`a × u + b × v` to `−a × v + b × u`. For example, if `a = 2` and `b = 0`, the output changes from `2u` to `−2v`.
-The 90° angle refers to the two channel coordinates. The original vectors can point in any directions.
+Rogue takes the pair `(a, c)` and replaces it with `(−c, a)`.
 
-The rotation preserves the matrix's singular values in exact arithmetic. Individual token outputs can still change,
-so a later layer may route the token differently even when its router weights are unchanged.
+```text
+[a, b, c]  →  [−c, b, a]
+[8, 3, 2]  →  [−2, 3, 8]
+```
+
+### Why is that a rotation?
+
+Draw an arrow from the origin to `(8, 2)`. It goes 8 steps right and 2 up. Turn it a quarter turn
+counterclockwise. Right becomes up, and up becomes left. The arrow now goes 2 left and 8 up.
+That's `(−2, 8)`, with exactly the same length.
+
+Rogue repeats this operation on the same two positions in every row. Across the whole matrix,
+the two columns `(u, v)` become `(−v, u)`. The 90° turn happens in each row's `(a, c)` plane.
+The original columns can point in any directions.
+
+### Why rotate instead of just swapping?
+
+A plain swap gives `[2, 3, 8]`. The only difference is the sign of the first weight.
+Suppose the first neuron activates at `10` and its partner at `1` for a particular token.
+Here's what those two neurons contribute to this one output coordinate.
+
+| Edit | Contribution |
+|---|---:|
+| Original | `10 × 8 + 1 × 2 = 82` |
+| Swap | `10 × 2 + 1 × 8 = 28` |
+| Rotate 90° | `10 × (−2) + 1 × 8 = −12` |
+
+If positive values here push the model toward refusal, the swap still pushes that way.
+With the rotation, the more active neuron pushes back. **The sign can help or hurt.**
+If the partner's weight were `−2`, the swap would give `−12` and the rotation `28`.
+This example illustrates the intuition. Whether rotation beats a swap on real prompts is an open question.
+
+### How does this scale to a model?
+
+A **neuron** is an intermediate MLP channel. Its activation multiplies its entire output column.
+For activations `x` and `y`, the pair's contribution changes from `x × u + y × v` to `−x × v + y × u`.
+Both a swap and a rotation preserve the matrix's singular values in exact arithmetic. The output can still
+change enough for a later router to pick different experts even when its own weights stay fixed.
+
+Rogue picks an unused partner in the same layer and shard, within the same expert for routed channels.
+The partner passes activity filters but can still be active on a particular token. Rogue prefers partners
+whose column norms are near the median for selected columns in the layer.
 
 [Activation statistics](src/rogue/stats.py) · [Selection and pairing](src/rogue/select.py) ·
 [Column operations](src/rogue/ops.py)
