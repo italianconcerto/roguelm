@@ -170,6 +170,10 @@ Rogue takes the pair `(a, c)` and replaces it with `(−c, a)`.
 
 ### Why is that a rotation?
 
+<p align="center">
+  <img src="docs/rotation.svg" width="640" alt="A 90° counterclockwise turn takes (8, 2) to (−2, 8) in the (a, c) plane while b stays at 3.">
+</p>
+
 Draw an arrow from the origin to `(8, 2)`. It goes 8 steps right and 2 up. Turn it a quarter turn
 counterclockwise. Right becomes up, and up becomes left. The arrow now goes 2 left and 8 up.
 That's `(−2, 8)`, with exactly the same length.

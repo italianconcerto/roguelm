@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="Helvetica Neue,Arial,sans-serif" fill="#fafafa">
+  <title>A 90&#xB0; counterclockwise rotation</title>
+  <desc>The point (8, 2) moves to (&#x2212;2, 8) while b stays at 3.</desc>
+  <rect width="1200" height="900" fill="#0c0d12"/>
+  <text x="600" y="61" font-size="42" font-weight="bold" text-anchor="middle">A quarter turn in the (a, c) plane</text>
+  <g stroke="#30333e" stroke-width="1.5">
+    <path d="M180 90v660"/>
+    <path d="M240 90v660"/>
+    <path d="M300 90v660"/>
+    <path d="M360 90v660"/>
+    <path d="M420 90v660"/>
+    <path d="M480 90v660"/>
+    <path d="M540 90v660"/>
+    <path d="M600 90v660"/>
+    <path d="M660 90v660"/>
+    <path d="M720 90v660"/>
+    <path d="M780 90v660"/>
+    <path d="M840 90v660"/>
+    <path d="M900 90v660"/>
+    <path d="M960 90v660"/>
+    <path d="M1020 90v660"/>
+    <path d="M180 750h840"/>
+    <path d="M180 690h840"/>
+    <path d="M180 630h840"/>
+    <path d="M180 570h840"/>
+    <path d="M180 510h840"/>
+    <path d="M180 450h840"/>
+    <path d="M180 390h840"/>
+    <path d="M180 330h840"/>
+    <path d="M180 270h840"/>
+    <path d="M180 210h840"/>
+    <path d="M180 150h840"/>
+    <path d="M180 90h840"/>
+  </g>
+  <path d="M180 690H1040l-14 -7m14 7l-14 7M420 750V84l-7 14m7 -14l7 14" stroke="#adb1bc" stroke-width="3" fill="none"/>
+  <g font-size="29">
+    <text x="1054" y="700">a</text>
+    <text x="393" y="104">c</text>
+    <text x="386" y="723">0</text>
+  </g>
+  <g stroke-dasharray="6 6" stroke-width="2.5" fill="none">
+    <path d="M300 690V210H420" stroke="#ffca46"/>
+    <path d="M420 570H900V690" stroke="#ff5448"/>
+  </g>
+  <g transform="translate(420 690) rotate(-14.0362434679)">
+    <path d="M0 0H464" stroke="#ff5448" stroke-width="9"/>
+    <path d="M494.772675 0L455 16V-16Z" fill="#ff5448"/>
+    <path d="M0 0V-464" stroke="#ffca46" stroke-width="9"/>
+    <path d="M0 -494.772675L16 -455H-16Z" fill="#ffca46"/>
+    <path d="M180 0A180 180 0 0 0 18 -179.098" stroke="white" stroke-width="4" fill="none"/>
+    <path d="M6 -180L32 -188L30 -168Z"/>
+    <path d="M35 0V-35H0" fill="none" stroke="white" stroke-width="3"/>
+  </g>
+  <g font-size="37" font-weight="bold">
+    <text x="528" y="497">90&#xB0;</text>
+    <text fill="#ffca46" x="283" y="197" text-anchor="end">(&#x2212;2, 8)</text>
+    <text x="920" y="565" fill="#ff5448">(8, 2)</text>
+  </g>
+  <text x="600" y="838" font-size="49" text-anchor="middle" font-weight="bold"><tspan fill="#ff5448">[8, 3, 2]</tspan>   &#x2192;   <tspan fill="#ffca46">[&#x2212;2, 3, 8]</tspan></text>
+</svg>
